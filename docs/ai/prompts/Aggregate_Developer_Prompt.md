@@ -15,7 +15,7 @@ last_updated: 2026-07-09
 related_documents:
   - ../constitution/Engineering-Constitution.md
   - ../personas/DeveloperPersona.md
-  - ../templates/Story_Package_Template.md
+  - ../templates/Aggregate_Story_Package_Template.md
 ---
 ```
 
