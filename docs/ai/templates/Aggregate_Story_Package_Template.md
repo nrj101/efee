@@ -3,7 +3,7 @@
 ```yaml
 ---
 document_id: AI-TPL-001
-title: Story Package Template
+title: Aggregate Story Package Template
 version: 1.1.0
 status: Approved
 

@@ -83,7 +83,7 @@ Build an affordable, secure and audit-friendly SaaS platform that enables educat
 
 ## Current Milestone
 
-**Sprint-002 Reference Implementation Established**
+**Sprint-003 — Functional MVP Implementation**
 
 ---
 
@@ -113,6 +113,8 @@ Sprint-001 and Sprint-002 have collectively validated:
 The current engineering baseline has been validated through successful execution of **154 automated unit tests with zero failures**.
 
 Future implementation SHALL extend this engineering baseline rather than redefine it.
+
+Sprint-003 will complete the core fee receivables workflow by implementing payment allocation, discount application, outstanding balance reconciliation and receipt audit compliance. Upon completion, the platform will represent the first Functional MVP capable of executing the complete business workflow entirely through the Domain Model and Application Services.
 
 ---
 
@@ -249,6 +251,22 @@ Sprint-002 establishes the first fully integrated and validated reference implem
 
 Subsequent Sprint Packages continue under the approved engineering baseline.
 
+Upcoming Focus — Sprint-003
+
+Sprint-003 completes the core fee receivables workflow through:
+
+Fee Obligation payment allocation
+Fee Obligation discount application
+Outstanding balance reconciliation
+Financial status determination
+Fee Collection Application Service orchestration
+Receipt audit compliance
+Sprint review and engineering reconciliation
+
+Completion of Sprint-003 establishes the project's first Functional MVP, demonstrating the complete fee receivables workflow independent of infrastructure concerns such as persistence, REST APIs or messaging.
+
+The Functional MVP is achieved when the complete fee receivables workflow can be executed through the Domain Model and Application Services without requiring infrastructure-specific implementations.
+
 ### Status
 
 🟡 In Progress
@@ -329,7 +347,7 @@ The platform is operationally and commercially ready for broader rollout.
 
 Sprint-001 and Sprint-002 have established the project's validated engineering baseline through successful reference implementations, production integration and automated validation.
 
-The immediate focus is to continue incremental MVP implementation through subsequent Sprint Packages while preserving:
+The immediate focus is to complete the Functional MVP by implementing the remaining core financial business capabilities while preserving the approved engineering baseline. Sprint-003 concludes the implementation of the fee receivables domain model before the project transitions toward persistence, external interfaces and other infrastructure concerns, while preserving:
 
 - the approved Product Specification;
 - the approved Software Architecture;

@@ -2,16 +2,16 @@
 
 ```yaml
 ---
-document_id: AI-TPL-002
+document_id: AI-TPL-003
 title: Application Service Story Package Template
-version: 1.0.0
+version: 1.1.0
 status: Approved
 
 owner: Product Owner
 reviewer: Chief Architect
 
 created: 2026-07-18
-last_updated: 2026-07-18
+last_updated: 2026-07-27
 
 related_documents:
   - ../constitution/Engineering-Constitution.md
@@ -40,7 +40,7 @@ A Developer should be able to implement the Story using only:
 
 - the approved Story Package;
 - approved engineering documentation; and
-- existing project source code.
+- the working implementation contained within the Story Package.
 
 Stories SHALL NOT depend upon undocumented assumptions.
 
@@ -67,9 +67,9 @@ Required Aggregate Contracts
 
 Implementation Scope
 
-Implementation Strategy
-
 Engineering Contract
+
+Context Scope
 
 Write Scope
 
@@ -104,22 +104,13 @@ Stories MAY additionally define:
 - Dependencies
 - Priority
 
-Example:
-
-```yaml
-story_id: Story-008
-title: Record Payment Application Service
-status: Approved
-owner: Product Owner
-```
-
 ---
 
 # Business Objective
 
 Describe the business objective of the Application Service.
 
-This section explains **why** the workflow exists.
+This section explains why the workflow exists.
 
 It SHALL describe business intent rather than implementation details.
 
@@ -143,13 +134,6 @@ The workflow SHALL NOT redefine business behaviour owned by participating Aggreg
 
 Identify every Aggregate participating in the approved workflow.
 
-Example:
-
-| Aggregate | Responsibility |
-|-----------|----------------|
-| Payment | Records approved payments |
-| Student | Maintains student information |
-
 Only Aggregates listed in this section are approved participants.
 
 If implementation requires additional participating Aggregates, implementation SHALL stop and clarification SHALL be requested.
@@ -161,13 +145,6 @@ If implementation requires additional participating Aggregates, implementation S
 Identify the Aggregate Technical Specifications required to implement the approved workflow.
 
 Every participating Aggregate SHALL reference its approved Aggregate Technical Specification.
-
-Example:
-
-```text
-Payment Aggregate Technical Specification
-Student Aggregate Technical Specification
-```
 
 The Application Service SHALL invoke only approved Aggregate public contracts.
 
@@ -181,28 +158,13 @@ Implementation Scope defines the software artifacts produced by the Story.
 
 Typical outputs include:
 
-- Application Service
-- Supporting Tests
-- Story README
+- Application Service;
+- Supporting Tests; and
+- Story README (when approved).
 
-Implementation Scope authorizes **what** shall be implemented.
+Implementation Scope authorizes what shall be implemented.
 
-Write Scope authorizes **where** implementation may occur.
-
----
-
-# Implementation Strategy
-
-Describe the approved implementation approach.
-
-Implementation Strategy SHALL describe:
-
-- overall coordination approach;
-- participating Aggregate interactions;
-- workflow sequencing;
-- implementation constraints.
-
-Implementation Strategy SHALL NOT redefine architecture or business rules.
+Write Scope authorizes where implementation may occur.
 
 ---
 
@@ -216,23 +178,70 @@ If implementation requires modification outside this contract, implementation SH
 
 ---
 
-## Write Scope
+# Context Scope
+
+The Context Scope defines every engineering artifact provided to understand the approved workflow and implement the Application Service.
+
+Artifacts within the Context Scope MAY be read and analyzed during implementation.
+
+Unless explicitly included within the approved Write Scope, Context Scope artifacts SHALL NOT be modified.
+
+The Context Scope SHOULD include:
+
+- participating Application Services;
+- participating Aggregates;
+- Aggregate Supporting Types;
+- corresponding unit tests;
+- approved Technical Specifications;
+- Business Workflow documentation;
+- Business Rules; and
+- other approved engineering documentation required by the Story.
+
+The objective of the Context Scope is to minimize implementation ambiguity while preserving explicit implementation authorization.
+
+---
+
+# Working Source
+
+The Story Package SHALL contain the current approved production implementation of every source artifact included within the Context Scope.
+
+These source files become the working implementation for the Story.
+
+The Developer SHALL evolve the working implementation rather than recreate it.
+
+Working source SHALL be copied from the approved production implementation when the Story Package is created.
+
+---
+
+# Working Tests
+
+The Story Package SHALL contain the corresponding approved production tests for every source artifact included within the Context Scope.
+
+Existing tests SHALL be preserved unless modification is explicitly required by the approved Story.
+
+Additional tests SHALL be introduced only where necessary to validate the approved workflow.
+
+---
+
+# Write Scope
 
 The Developer MAY create or modify ONLY the approved artifacts listed by the Story.
 
-### Source
+Artifacts included within the Context Scope are NOT automatically authorized for modification.
+
+## Source
 
 ```text
 source/<ApplicationService>.java
 ```
 
-### Tests
+## Tests
 
 ```text
 tests/<ApplicationService>Test.java
 ```
 
-### Documentation
+## Documentation
 
 ```text
 README.md
@@ -240,18 +249,7 @@ README.md
 
 Artifacts not explicitly listed SHALL NOT be modified or created.
 
----
-
-## Write Scope Principles
-
-The Developer SHALL:
-
-- modify only approved artifacts;
-- create only approved artifacts;
-- preserve all other project artifacts;
-- request clarification before modifying artifacts outside the approved Write Scope.
-
-Implementation permission SHALL NOT be inferred from project structure.
+Implementation permission SHALL NOT be inferred from the presence of an artifact within the Context Scope.
 
 ---
 
@@ -269,12 +267,12 @@ Every Story SHALL identify the engineering artifacts governing implementation.
 
 Typical artifacts include:
 
-- Engineering Constitution
-- Application Service Developer Prompt
-- Business Workflow
-- Aggregate Technical Specifications
-- Software Architecture
-- Approved Reference Implementations (optional)
+- Engineering Constitution;
+- Application Service Developer Prompt;
+- Business Workflow;
+- Aggregate Technical Specifications;
+- Software Architecture; and
+- approved reference implementations (optional).
 
 Only approved engineering artifacts SHALL govern implementation.
 
@@ -288,7 +286,7 @@ Acceptance Criteria SHALL be:
 
 - observable;
 - measurable;
-- testable;
+- testable; and
 - implementation-independent.
 
 Acceptance Criteria SHALL verify workflow coordination rather than Aggregate behaviour.
@@ -307,7 +305,7 @@ Typical examples include:
 - REST APIs;
 - infrastructure;
 - authentication;
-- optimization;
+- optimization; and
 - future extensibility.
 
 Out-of-scope functionality SHALL NOT be implemented.
@@ -336,7 +334,8 @@ Before marking the Story complete, verify:
 - only approved Output Locations have been used;
 - no undocumented assumptions introduced;
 - no Aggregate contracts invented, extended or reinterpreted;
-- required automated tests generated;
+- existing tests continue to pass;
+- required automated tests generated; and
 - no unrelated functionality introduced.
 
 ---
@@ -349,25 +348,23 @@ Application Service Story Packages SHOULD:
 - define workflow coordination explicitly;
 - preserve Aggregate ownership;
 - maximize implementation clarity;
-- establish explicit implementation authorization;
+- establish explicit implementation authorization; and
 - discourage speculative implementation.
 
 ---
 
 # Common Anti-Patterns
 
-Poor Application Service Stories often:
+Poor Application Service Stories SHOULD NOT:
 
 - omit participating Aggregates;
 - omit Aggregate contracts;
-- omit workflow sequencing;
 - redefine Aggregate behaviour;
 - redefine business rules;
-- omit implementation boundaries;
+- modify artifacts outside the approved Write Scope;
 - rely upon undocumented assumptions;
-- introduce future requirements.
-
-These practices SHOULD be avoided.
+- introduce speculative extensibility; or
+- implement future Stories.
 
 ---
 
@@ -397,9 +394,12 @@ The Story Package serves as the approved implementation contract between Product
 
 This template evolves through practical implementation experience.
 
-New sections SHALL be introduced only when implementation evidence demonstrates they reduce ambiguity or improve implementation quality.
+Future revisions SHALL preserve the separation between:
 
-The objective is to preserve simplicity while continually improving implementation reliability.
+- implementation authorization (Story); and
+- implementation guidance (ImplementationGuide).
+
+New sections SHALL be introduced only when implementation evidence demonstrates they reduce ambiguity or improve implementation quality.
 
 ---
 
@@ -407,7 +407,8 @@ The objective is to preserve simplicity while continually improving implementati
 
 | Version | Date | Description |
 |----------|------|-------------|
-| 1.0.0 | 2026-07-18 | Initial Application Service Story Package Template derived from implementation experience during Sprint-001 and validation of Application Service stories. |
+| 1.0.0 | 2026-07-18 | Initial Application Service Story Package template. |
+| 1.1.0 | 2026-07-27 | Introduced Context Scope, Working Source and Working Tests. Moved Implementation Strategy to ImplementationGuide.md, clarifying the separation between implementation authorization and implementation guidance. |
 
 ---
 
@@ -422,4 +423,4 @@ The objective is to preserve simplicity while continually improving implementati
 
 ## Approval Date
 
-2026-07-18
+2026-07-27
