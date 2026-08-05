@@ -211,6 +211,10 @@ A Student's financial responsibility.
 
 Fee Obligation owns the Student's financial responsibility.
 
+Original Obligation Lines are established when the Fee Obligation is created and remain immutable throughout the Aggregate lifecycle.
+
+Subsequent financial changes SHALL be represented through immutable financial facts (for example, AppliedDiscount and PaymentAllocation) rather than modification of the original obligation.
+
 Its current financial position is derived from the financial facts preserved within the Aggregate.
 
 ---

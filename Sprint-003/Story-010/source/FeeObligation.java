@@ -1,6 +1,7 @@
 /*
  * Reference Implementation:
  * Sprint-001 / Story-005
+ * Synchronized: Sprint-003 / Story-010
  */
 
 package com.efee.domain.feeobligation;
@@ -70,19 +71,6 @@ public class FeeObligation {
         this.outstandingAmount = calculateOutstandingAmount();
 
         this.lifecycleState = FeeObligationLifecycle.ACTIVE;
-    }
-
-    public void update(
-            List<ObligationLine> obligationLines) {
-
-        ensureActive();
-
-        validateObligationLines(obligationLines);
-
-        this.obligationLines.clear();
-        this.obligationLines.addAll(new ArrayList<>(obligationLines));
-
-        this.outstandingAmount = calculateOutstandingAmount();
     }
 
     public void retire() {

@@ -2,31 +2,27 @@
 
 ```yaml
 ---
-story_id: Story-014
-title: Receipt Aggregate — RFC-004 Compliance
-version: 1.0.0
+story_id: STORY-014
+title: Receipt Aggregate — Audit & Correction Compliance
+version: 2.0.0
 status: Approved
 
-sprint: Sprint-003
-priority: High
-
 owner: Product Owner
-reviewer: Chief Architect
+reviewer: CTO
 
-aggregate_root: Receipt
+sprint: Sprint-003
 
-created: 2026-07-28
-last_updated: 2026-07-28
+template: AI-TPL-004 v1.0.0
 
 related_documents:
-  - ../Sprint-003.md
-  - ../../architecture/AggregateDesign.md
-  - ../../architecture/aggregates/Receipt.md
-  - ../../technical-specification/aggregates/Receipt.md
-  - ../../spec/docs/BusinessRules.md
-  - ../../spec/docs/SoftwareDomainModel.md
-  - ../../spec/docs/workflows/ReceiptManagement.md
-  - ../../spec/docs/rfc/RFC-004-Audit-Correction-Approval-Model.md
+  - ProductSpecification.md
+  - SoftwareArchitecture.md
+  - SoftwareDomainModel.md
+  - Receipt.md
+  - SupportingTypes.md
+  - BusinessRules.md
+  - ReceiptManagement.md
+  - RFC-004-Audit-Correction-Approval-Model.md
 ---
 ```
 
@@ -34,154 +30,105 @@ related_documents:
 
 # Purpose
 
-Extend the existing **Receipt Aggregate** to fully implement the approved Audit and Correction model defined by RFC-004 while preserving Aggregate ownership, lifecycle integrity, historical auditability and the approved Aggregate Technical Specification.
+Extend the synchronized Receipt Aggregate implementation established by the approved engineering baseline to fully implement the Audit and Correction model defined by RFC-004.
 
-This Story enhances the existing Receipt implementation by completing the approved correction behaviour without introducing additional business capability or modifying architectural responsibilities.
+The enhancement completes the approved Receipt correction behaviour while preserving Aggregate ownership, lifecycle integrity, immutable financial history and complete auditability.
+
+This Story also synchronizes the Receipt Aggregate with the approved Supporting Type contract for **CorrectionHistory**.
 
 ---
 
 # Business Capability
 
-Receipt Audit & Correction Compliance
-
-The Receipt Aggregate SHALL preserve the institution's official acknowledgement of accepted Payments while ensuring that every approved Receipt correction remains permanently auditable.
-
-The implementation SHALL preserve immutable financial history through an append-only correction model.
+Receipt Audit & Correction Compliance.
 
 ---
 
-# Business Context
+# Scope
 
-The Receipt Aggregate owns:
+This Story authorizes enhancement of the synchronized Receipt Aggregate to support the approved Audit and Correction model.
 
-- Receipt identity;
-- Payment acknowledgement;
-- Receipt lifecycle; and
-- Correction History.
+The enhancement includes only behaviour directly required to preserve immutable Receipt history through append-only corrections.
 
-RFC-004 establishes that financial history is immutable.
-
-Receipt corrections SHALL therefore:
-
-- preserve the original acknowledgement;
-- append new approved correction records;
-- never overwrite historical business facts; and
-- preserve complete auditability.
-
-The Receipt Aggregate remains the exclusive owner of Receipt correction history.
-
----
-
-# Architectural Context
-
-This Story extends the approved **Receipt Aggregate** defined by the Software Architecture and Aggregate Technical Specification.
-
-Aggregate ownership, lifecycle, collaboration contracts and business invariants remain authoritatively defined by the approved architecture.
-
-This Story SHALL faithfully implement the approved correction model without redefining architectural responsibilities.
-
----
-
-# Architecture Traceability
-
-## Aggregate Root
-
-Receipt
-
----
-
-## Primary Business Truth
-
-Institutional Payment Acknowledgement
-
----
-
-## Business Capability
-
-Receipt Audit & Correction Compliance
-
----
-
-## Architecture References
-
-- AggregateDesign.md
-- SoftwareArchitecture.md
-- Receipt Aggregate Technical Specification
-
----
-
-## Product Specification References
-
-- SoftwareDomainModel.md
-- BusinessRules.md
-- ReceiptManagement.md
-- RFC-004 — Audit, Correction and Approval Model
-
----
-
-# Collaborating Aggregates
-
-- Payment
-
-Collaborations SHALL preserve Aggregate ownership boundaries.
-
-The Receipt Aggregate SHALL acknowledge accepted Payments while remaining solely responsible for its own correction history and auditability.
+This Story assumes completion of the synchronized engineering baseline established for Sprint-003.
 
 ---
 
 # Implementation Scope
 
-This Story implements only:
+This Story authorizes implementation of:
 
 - Receipt correction behaviour;
-- append-only Correction History;
-- Receipt audit compliance;
-- Aggregate unit tests;
-- Supporting Type unit tests; and
-- documentation updates required by the approved Story Package.
+- the CorrectionHistory Supporting Type behavior;
+- append-only correction history;
+- lifecycle updates required by approved Receipt correction behaviour;
+- business validation required for Receipt corrections;
+- unit tests validating Receipt correction behaviour; and
+- implementation documentation describing the completed enhancement.
 
-The implementation SHALL preserve the approved Aggregate contract defined by the Receipt Aggregate Technical Specification.
+No additional business capability shall be introduced.
 
 ---
 
 # Engineering Contract
 
-Implementation SHALL:
+The Developer SHALL implement only the behaviour required by this Story.
 
-- preserve Aggregate ownership;
-- preserve lifecycle integrity;
-- preserve immutable financial history;
-- preserve complete auditability;
-- preserve all approved Business Invariants;
-- implement only approved public behaviour; and
-- remain independent of persistence technologies and application frameworks.
+The synchronized production implementation SHALL be treated as the engineering baseline.
 
-Implementation SHALL NOT introduce undocumented behaviour.
+Previously approved behaviour SHALL be preserved unless explicitly modified by this Story.
+
+Only artifacts explicitly authorized by the approved Implementation Contract MAY be modified.
+
+Supporting Types implemented or enhanced by this Story SHALL conform to **SupportingTypes.md**.
 
 ---
 
 # Context Scope
 
-Implementation SHALL be derived only from the approved specifications listed below.
+The following artifacts provide the complete engineering context required to implement this Story.
 
-### Primary Context
+## Existing Production Source
 
-- Sprint-003.md
-- Receipt Aggregate Technical Specification
-- Receipt Aggregate Design
-- RFC-004 — Audit, Correction and Approval Model
+```text
+source/
+    Receipt.java
+    ReceiptLifecycle.java
+    CorrectionHistory.java
+```
 
-### Supporting Context
+## Existing Production Tests
 
-- BusinessRules.md
-- SoftwareDomainModel.md
-- ReceiptManagement.md
+```text
+tests/
+    ReceiptTest.java
+    ReceiptLifecycleTest.java
+    CorrectionHistoryTest.java
+```
 
-No additional assumptions SHALL be introduced beyond the approved documentation.
+## Engineering Specifications
+
+```text
+SoftwareArchitecture.md
+SoftwareDomainModel.md
+Receipt.md
+SupportingTypes.md
+BusinessRules.md
+ReceiptManagement.md
+RFC-004-Audit-Correction-Approval-Model.md
+```
+
+Artifacts included within the Context Scope MAY be used to understand the Aggregate but SHALL NOT be modified unless explicitly included within the approved Implementation Contract.
 
 ---
 
 # Implementation Contract
+
+This Story authorizes implementation only within the approved scope defined below.
+
+Artifacts not explicitly listed SHALL NOT be created or modified unless required to preserve compilation or approved architectural consistency.
+
+---
 
 ## Write Scope
 
@@ -189,6 +136,8 @@ No additional assumptions SHALL be introduced beyond the approved documentation.
 
 ```text
 /Sprint-003/Story-014/source/Receipt.java
+
+/Sprint-003/Story-014/source/ReceiptLifecycle.java
 
 /Sprint-003/Story-014/source/CorrectionHistory.java
 ```
@@ -198,16 +147,19 @@ No additional assumptions SHALL be introduced beyond the approved documentation.
 ```text
 /Sprint-003/Story-014/tests/ReceiptTest.java
 
+/Sprint-003/Story-014/tests/ReceiptLifecycleTest.java
+
 /Sprint-003/Story-014/tests/CorrectionHistoryTest.java
 ```
 
 ### Documentation
 
 ```text
+
 /Sprint-003/Story-014/README.md
 ```
 
-Artifacts not explicitly listed SHALL NOT be created or modified unless required to preserve compilation or approved architectural consistency.
+No additional implementation artifacts are approved.
 
 ---
 
@@ -216,8 +168,10 @@ Artifacts not explicitly listed SHALL NOT be created or modified unless required
 | Artifact | Output Location |
 |----------|-----------------|
 | Receipt.java | /Sprint-003/Story-014/source/Receipt.java |
+| ReceiptLifecycle.java | /Sprint-003/Story-014/source/ReceiptLifecycle.java |
 | CorrectionHistory.java | /Sprint-003/Story-014/source/CorrectionHistory.java |
 | ReceiptTest.java | /Sprint-003/Story-014/tests/ReceiptTest.java |
+| ReceiptLifecycleTest.java | /Sprint-003/Story-014/tests/ReceiptLifecycleTest.java |
 | CorrectionHistoryTest.java | /Sprint-003/Story-014/tests/CorrectionHistoryTest.java |
 | README.md | /Sprint-003/Story-014/README.md |
 
@@ -225,66 +179,41 @@ Artifacts not explicitly listed SHALL NOT be created or modified unless required
 
 # Dependencies
 
-Implementation depends upon:
+Implementation depends upon the approved:
 
-- Sprint-003.md
-- Receipt Aggregate Technical Specification
-- Receipt Aggregate Design
-- RFC-004 — Audit, Correction and Approval Model
+- Product Specification;
+- Software Architecture;
+- Software Domain Model;
+- Receipt Aggregate Technical Specification;
+- SupportingTypes.md;
+- Business Rules;
+- Receipt Management Workflow; and
+- RFC-004 Audit, Correction and Approval Model.
 
-Implementation SHALL NOT depend upon implementation details of previous Stories.
+Implementation SHALL begin from the synchronized production implementation established for Sprint-003.
 
----
-
-# Functional Requirements
-
-The implementation SHALL:
-
-- implement the approved Receipt correction behaviour;
-- preserve immutable acknowledgement information;
-- append every approved correction to Correction History;
-- preserve historical Receipt information after correction;
-- transition the Receipt lifecycle according to the approved Aggregate contract;
-- reject invalid correction requests;
-- preserve all documented Business Invariants; and
-- preserve complete historical auditability.
-
----
+Implementation SHALL NOT depend upon previous Story Package implementations.
 
 # Acceptance Criteria
 
-The implementation SHALL demonstrate that:
+The Receipt Aggregate SHALL:
 
-- Receipt corrections never overwrite historical information;
-- Correction History behaves as an append-only record;
-- Receipt identity remains immutable;
-- Payment acknowledgement remains immutable;
-- lifecycle transitions remain valid;
-- historical Receipt information remains reconstructable;
-- Aggregate ownership remains preserved; and
-- RFC-004 audit requirements are fully satisfied.
-
----
-
-# Implementation Constraints
-
-Implementation SHALL NOT:
-
-- rewrite historical Receipt information;
-- remove Correction History entries;
-- expose public setters;
-- modify Payment Aggregate state;
-- introduce undocumented Aggregate state;
-- introduce infrastructure concerns;
-- introduce persistence logic;
-- introduce REST APIs; or
-- violate Aggregate ownership boundaries.
+- accept valid Receipt correction requests;
+- preserve immutable Receipt acknowledgement information;
+- append every approved correction to CorrectionHistory;
+- preserve historical Receipt information following every correction;
+- preserve complete auditability of every approved correction;
+- preserve Aggregate lifecycle consistency following Receipt correction;
+- preserve Aggregate Business Invariants;
+- reject invalid Receipt correction requests;
+- implement CorrectionHistory in accordance with SupportingTypes.md; and
+- remain internally consistent after every successful Receipt correction.
 
 ---
 
 # Out of Scope
 
-This Story intentionally excludes:
+This Story SHALL NOT implement:
 
 - Payment processing;
 - Payment Allocation;
@@ -295,28 +224,72 @@ This Story intentionally excludes:
 - repositories;
 - REST APIs;
 - messaging;
-- security; and
-- user interface implementation.
+- infrastructure;
+- security;
+- user interface behaviour; or
+- future Sprint-003 Stories.
 
 Approval remains a cross-cutting business process and SHALL NOT become owned by the Receipt Aggregate.
 
 ---
 
+# Implementation Notes
+
+Implementation SHOULD:
+
+- begin with the synchronized production implementation established by the Sprint-003 engineering baseline;
+- evolve the existing Receipt Aggregate rather than recreate it;
+- preserve existing implementation structure wherever practical;
+- enhance CorrectionHistory as the approved Supporting Type owned exclusively by the Receipt Aggregate;
+- derive Supporting Type behaviour directly from SupportingTypes.md;
+- preserve immutable historical Receipt information;
+- maintain append-only correction history;
+- update Aggregate lifecycle only through approved Receipt business operations;
+- use the complete Aggregate context before introducing implementation changes; and
+- keep implementation changes localized to the smallest practical portion of the Aggregate.
+
+Implementation SHALL NOT:
+
+- invent additional Supporting Type responsibilities;
+- invent additional Supporting Type state;
+- invent additional Supporting Type behaviour;
+- overwrite historical Receipt information;
+- modify historical CorrectionHistory entries;
+- expose undocumented Aggregate behaviour; or
+- introduce undocumented lifecycle operations.
+
+---
+
 # Completion Checklist
 
-Before marking this Story complete, verify:
+Before marking the Story complete, verify:
 
-- Receipt correction behaviour implemented.
-- Correction History is append-only.
-- Original Receipt information preserved.
-- Historical auditability preserved.
-- Lifecycle integrity preserved.
-- Aggregate ownership preserved.
-- RFC-004 requirements satisfied.
-- Only approved implementation artifacts modified.
-- Unit tests completed.
-- README.md completed after implementation.
-- No undocumented assumptions introduced.
+- synchronized production implementation has been preserved;
+- Receipt correction behaviour has been implemented;
+- CorrectionHistory Supporting Type has been enhanced in accordance with SupportingTypes.md;
+- historical Receipt information remains immutable;
+- CorrectionHistory remains append-only;
+- Aggregate lifecycle remains consistent following Receipt correction;
+- complete auditability has been preserved;
+- Business Invariants have been preserved;
+- Supporting Type conforms to SupportingTypes.md;
+- previously approved behaviour remains unchanged;
+- only approved artifacts have been modified;
+- existing tests continue to pass;
+- new tests validate the approved enhancement; and
+- README.md accurately documents the completed implementation.
+
+---
+
+# Notes
+
+This Story extends the existing Receipt Aggregate implementation established in earlier Sprints.
+
+Receipt correction history remains owned exclusively by the Receipt Aggregate.
+
+CorrectionHistory preserves immutable historical audit records.
+
+The Receipt Aggregate continues to own acknowledgement while preserving complete historical auditability through append-only correction history.
 
 ---
 
@@ -325,6 +298,7 @@ Before marking this Story complete, verify:
 | Version | Date | Description |
 |----------|------|-------------|
 | 1.0.0 | 2026-07-28 | Initial implementation Story for extending the Receipt Aggregate with RFC-004 compliant audit and correction behaviour. |
+| 2.0.0 | 2026-08-04 | Adopted the Aggregate Enhancement Story framework (AI-TPL-004), aligned with the synchronized engineering baseline established for Sprint-003, incorporated the Software Domain Model and SupportingTypes.md as authoritative engineering context, authorized ReceiptLifecycle within the Write Scope, strengthened CorrectionHistory ownership, clarified immutable append-only audit behaviour, and aligned the Story with the finalized Sprint-003 engineering principles. |
 
 ---
 
@@ -335,8 +309,8 @@ Before marking this Story complete, verify:
 ## Approved By
 
 - Product Owner
-- Chief Architect
+- CTO
 
 ## Approval Date
 
-2026-07-28
+2026-08-04

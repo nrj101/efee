@@ -2,26 +2,25 @@
 
 ```yaml
 ---
-story_id: Story-015
+story_id: STORY-015
 title: Functional MVP Demonstration & Reconciliation
-version: 1.0.0
+version: 2.0.0
 status: Approved
 
-sprint: Sprint-003
-priority: High
-
 owner: Product Owner
-reviewer: Chief Architect
+reviewer: CTO
 
-created: 2026-07-28
-last_updated: 2026-07-28
+sprint: Sprint-003
+
+template: AI-TPL-003 v2.0.0
 
 related_documents:
-  - ../Sprint-003.md
-  - ../../architecture/SoftwareArchitecture.md
-  - ../../architecture/ApplicationServices.md
-  - ../../spec/docs/BusinessRules.md
-  - ../../spec/docs/SoftwareDomainModel.md
+  - ProductSpecification.md
+  - SoftwareArchitecture.md
+  - SoftwareDomainModel.md
+  - ApplicationServices.md
+  - BusinessRules.md
+  - Sprint-003.md
 ---
 ```
 
@@ -29,128 +28,102 @@ related_documents:
 
 # Purpose
 
-Validate the completed **Domain Functional MVP** by executing the complete fee receivables workflow using the approved Domain Model and Application Services.
+Validate the completed **Domain Functional MVP** by executing the complete fee receivables workflow using the synchronized production implementation, approved Domain Model and Application Services.
 
 This Story demonstrates that the core business engine executes successfully without requiring persistence technologies, REST APIs, messaging infrastructure or user interface implementation.
 
-This Story does not introduce new business capability.
+This Story introduces **no new business capability**.
+
+Its sole purpose is to validate the correctness of the completed Sprint-003 implementation.
 
 ---
 
 # Business Capability
 
-Functional MVP Demonstration
-
-The implementation shall demonstrate that the approved business workflow executes correctly while preserving Aggregate ownership, lifecycle integrity, Financial Truth and documented business invariants.
+Domain Functional MVP Demonstration.
 
 ---
 
-# Business Context
+# Scope
 
-Sprint-003 completes the core fee receivables domain engine.
+This Story authorizes implementation of:
 
-The completed implementation shall demonstrate the collaboration between:
-
-- Student
-- Academic Year
-- Fee Structure
-- Fee Obligation
-- Discount
-- Payment
-- Receipt
-
-through the approved Application Services.
-
-The demonstration shall validate the business model rather than infrastructure integration.
-
----
-
-# Architectural Context
-
-This Story validates the approved Software Architecture through execution.
-
-No architectural responsibilities shall be modified.
-
-No new business behaviour shall be introduced.
-
-The implementation shall orchestrate existing domain objects exactly as defined by the approved specifications.
-
----
-
-# Architecture Traceability
-
-## Primary Business Capability
-
-Core Fee Receivables Workflow
-
----
-
-## Architecture References
-
-- SoftwareArchitecture.md
-- ApplicationServices.md
-- Aggregate Technical Specifications
-
----
-
-## Product Specification References
-
-- SoftwareDomainModel.md
-- BusinessRules.md
-- Sprint-003.md
-
----
-
-# Implementation Scope
-
-This Story implements only:
-
-- Functional MVP demonstration
-- End-to-end business workflow execution
-- Workflow validation tests
-- Documentation reconciliation where required
+- Functional MVP demonstration;
+- end-to-end workflow execution;
+- workflow validation tests; and
+- documentation reconciliation where required.
 
 This Story SHALL NOT modify approved business behaviour unless reconciliation identifies a genuine implementation defect.
 
 ---
 
+# Implementation Scope
+
+This Story authorizes implementation of:
+
+- demonstration entry point;
+- end-to-end workflow execution;
+- workflow validation test; and
+- implementation documentation.
+
+---
+
 # Engineering Contract
 
-Implementation SHALL:
+The Developer SHALL implement only the behaviour required by this Story.
+
+The synchronized production implementation established by **Stories 010–014** SHALL be treated as the engineering baseline.
+
+The implementation SHALL:
 
 - use only approved Domain Objects;
 - use only approved Application Services;
 - preserve Aggregate ownership;
 - preserve Financial Truth;
 - preserve lifecycle integrity;
-- preserve documented Business Invariants; and
+- preserve approved Business Invariants; and
 - remain framework-independent.
 
-The implementation SHALL NOT introduce undocumented functionality.
+Only artifacts explicitly authorized by the approved Implementation Contract MAY be modified.
 
 ---
 
 # Context Scope
 
-Implementation SHALL be derived only from the approved specifications.
+The following artifacts provide the complete engineering context required to implement this Story.
 
-### Primary Context
+## Existing Production Implementation
 
-- Sprint-003.md
-- Software Architecture
-- Aggregate Technical Specifications
-- Business Rules
+The synchronized production implementation completed by Sprint-003.
 
-### Supporting Context
+## Existing Production Tests
 
-- Story implementations from Sprint-002
-- Story implementations from Sprint-003
+The synchronized production unit tests completed by Sprint-003.
 
-No undocumented assumptions SHALL be introduced.
+## Engineering Specifications
+
+```text
+Sprint-003.md
+SoftwareArchitecture.md
+SoftwareDomainModel.md
+ApplicationServices.md
+BusinessRules.md
+Aggregate Technical Specifications
+```
+
+The demonstration SHALL use the approved production implementation.
+
+It SHALL NOT reimplement business behaviour.
 
 ---
 
 # Implementation Contract
+
+This Story authorizes implementation only within the approved scope defined below.
+
+Artifacts not explicitly listed SHALL NOT be created or modified unless required to preserve compilation or approved architectural consistency.
+
+---
 
 ## Write Scope
 
@@ -169,12 +142,12 @@ No undocumented assumptions SHALL be introduced.
 ### Documentation
 
 ```text
+/Sprint-003/Story-015/ImplementationGuide.md
+
 /Sprint-003/Story-015/README.md
 ```
 
-Artifacts not explicitly listed SHALL NOT be created or modified unless required to preserve compilation or approved architectural consistency.
-
----
+No additional implementation artifacts are approved.
 
 ## Output Locations
 
@@ -182,40 +155,46 @@ Artifacts not explicitly listed SHALL NOT be created or modified unless required
 |----------|-----------------|
 | FunctionalMvpDemo.java | /Sprint-003/Story-015/source/FunctionalMvpDemo.java |
 | FunctionalWorkflowTest.java | /Sprint-003/Story-015/tests/FunctionalWorkflowTest.java |
+| ImplementationGuide.md | /Sprint-003/Story-015/ImplementationGuide.md |
 | README.md | /Sprint-003/Story-015/README.md |
 
 ---
 
 # Dependencies
 
-Implementation depends upon:
+Implementation depends upon the approved:
 
-- Sprint-003.md
-- Approved Aggregate implementations
-- Approved Application Services
-- Approved Technical Specifications
+- Sprint-003;
+- synchronized Aggregate implementations;
+- synchronized Application Services;
+- Software Architecture;
+- Software Domain Model;
+- Aggregate Technical Specifications; and
+- Business Rules.
 
-Implementation SHALL NOT depend upon implementation details outside the approved public APIs of collaborating Aggregates and Application Services.
+Implementation SHALL use only the approved public APIs of collaborating Aggregates and Application Services.
+
+Implementation SHALL NOT depend upon previous Story Package implementations.
 
 ---
 
 # Functional Requirements
 
-The demonstration SHALL execute the following workflow:
+The demonstration SHALL execute the following workflow.
 
-1. Create a Student.
-2. Create an Academic Year.
-3. Generate a Fee Obligation.
-4. Apply an approved Discount.
-5. Record a Payment.
-6. Allocate the Payment to the Fee Obligation.
-7. Recalculate Outstanding Amount.
-8. Transition Financial Status where appropriate.
+1. Create Student.
+2. Create Academic Year.
+3. Create Fee Structure.
+4. Create Fee Obligation.
+5. Apply an approved Discount.
+6. Record a Payment.
+7. Allocate the Payment.
+8. Verify Outstanding Amount.
 9. Issue a Receipt.
-10. Perform a Receipt correction.
-11. Display the final financial summary.
+10. Correct the Receipt.
+11. Display the final business summary.
 
-The demonstration SHALL complete without violating any approved Business Invariants.
+The workflow SHALL complete without violating any approved Business Invariants.
 
 ---
 
@@ -223,14 +202,15 @@ The demonstration SHALL complete without violating any approved Business Invaria
 
 The implementation SHALL demonstrate that:
 
-- the complete business workflow executes successfully;
-- Aggregate ownership is preserved;
+- the complete fee receivables workflow executes successfully;
+- Aggregate ownership remains preserved;
 - Application Services orchestrate correctly;
 - Outstanding Amount is mathematically correct;
-- Financial Status reflects the final business state;
+- Aggregate lifecycle remains internally consistent.
+- historical financial facts remain preserved;
 - Receipt correction preserves immutable audit history;
-- no infrastructure implementation is required;
-- the complete workflow executes entirely in memory.
+- the complete workflow executes entirely in memory; and
+- no infrastructure implementation is required.
 
 ---
 
@@ -238,6 +218,7 @@ The implementation SHALL demonstrate that:
 
 Implementation SHALL NOT:
 
+- introduce additional business capability;
 - introduce persistence;
 - introduce repositories;
 - introduce REST APIs;
@@ -245,40 +226,58 @@ Implementation SHALL NOT:
 - introduce dependency injection;
 - introduce messaging;
 - introduce external integrations;
-- modify approved business rules; or
-- bypass approved Aggregate public APIs.
+- modify approved business rules;
+- bypass approved Aggregate public APIs; or
+- introduce undocumented business behaviour.
 
 ---
 
 # Out of Scope
 
-This Story intentionally excludes:
+This Story SHALL NOT implement:
 
 - production deployment;
 - database integration;
 - web APIs;
 - security;
 - reporting;
-- UI implementation;
-- performance optimization; and
-- operational infrastructure.
+- user interface implementation;
+- operational infrastructure; or
+- future Sprint Stories.
+
+---
+
+# Implementation Notes
+
+Implementation SHOULD:
+
+- begin with the synchronized production implementation established by Sprint-003;
+- execute the business workflow sequentially;
+- use only approved Application Services;
+- use only approved Aggregate public APIs;
+- avoid unnecessary abstractions;
+- clearly separate orchestration from business logic;
+- produce deterministic demonstration output; and
+- keep implementation changes localized to the approved Write Scope.
+
+The demonstration SHALL NOT duplicate business behaviour already implemented by the Aggregates or Application Services.
 
 ---
 
 # Completion Checklist
 
-Before marking this Story complete, verify:
+Before marking the Story complete, verify:
 
-- Complete workflow executes successfully.
-- Functional demonstration completed.
-- Financial Truth preserved.
-- Aggregate ownership preserved.
-- Business Invariants preserved.
-- Application Services collaborate correctly.
-- Final financial summary matches expected business state.
-- Workflow test passes.
-- README.md completed after implementation.
-- Domain Functional MVP successfully demonstrated.
+- synchronized production implementation has been preserved;
+- complete workflow executes successfully;
+- Functional MVP demonstration has been implemented;
+- workflow validation test passes;
+- Aggregate ownership remains preserved;
+- Financial Truth remains preserved;
+- Business Invariants remain preserved;
+- only approved artifacts have been modified;
+- README.md accurately documents the completed implementation; and
+- ImplementationGuide.md accurately documents the demonstration approach.
 
 ---
 
@@ -287,6 +286,7 @@ Before marking this Story complete, verify:
 | Version | Date | Description |
 |----------|------|-------------|
 | 1.0.0 | 2026-07-28 | Initial Story defining the Domain Functional MVP demonstration and reconciliation. |
+| 2.0.0 | 2026-08-04 | Aligned with the finalized Sprint-003 engineering framework, adopted AI-TPL-003 v2.0.0, established the synchronized Sprint-003 implementation as the engineering baseline, incorporated the Software Domain Model into the engineering context, added ImplementationGuide.md as a mandatory Story Package artifact, removed standalone Financial Status validation following consolidation into Aggregate behaviour, and aligned the Story with the finalized Domain Functional MVP validation workflow. |
 
 ---
 
@@ -297,8 +297,8 @@ Before marking this Story complete, verify:
 ## Approved By
 
 - Product Owner
-- Chief Architect
+- CTO
 
 ## Approval Date
 
-2026-07-28
+2026-08-04

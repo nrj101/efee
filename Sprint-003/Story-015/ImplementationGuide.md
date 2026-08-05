@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Provide implementation guidance for demonstrating the completed **Domain Functional MVP** by executing the complete fee receivables business workflow using only the approved Domain Model and Application Services.
+Provide implementation guidance for validating the completed **Domain Functional MVP** by executing the complete fee receivables workflow using the synchronized production implementation, approved Domain Model and Application Services.
 
 This guide complements **Story-015** by describing the approved demonstration approach while preserving the Software Architecture, Aggregate ownership, Financial Truth and all documented Business Invariants.
 
@@ -12,7 +12,7 @@ This guide complements **Story-015** by describing the approved demonstration ap
 
 Implement a lightweight demonstration application that validates the completed domain engine through execution of the complete fee receivables workflow.
 
-The demonstration SHALL:
+The implementation SHALL:
 
 - construct the required domain objects;
 - invoke the approved Application Services;
@@ -27,11 +27,27 @@ The implementation SHALL NOT introduce new business behaviour.
 
 # Demonstration Objective
 
-The demonstration exists to answer one question:
+The demonstration exists to answer one question.
 
 > **Can the approved domain model execute the complete fee receivables workflow correctly without any infrastructure?**
 
 Successful execution establishes that Sprint-003 has delivered the project's first **Domain Functional MVP**.
+
+---
+
+# Engineering Baseline
+
+Implementation SHALL begin from the synchronized production implementation established by:
+
+- Story-010 — Fee Obligation Implementation Synchronization
+- Story-011 — Fee Obligation Payment Allocation
+- Story-012 — Fee Obligation Discount Application
+- Story-013 — Payment Service — Payment Allocation
+- Story-014 — Receipt Aggregate — RFC-004 Compliance
+
+The demonstration SHALL validate these implementations.
+
+It SHALL NOT reimplement or replace any business behaviour.
 
 ---
 
@@ -45,7 +61,7 @@ The demonstration is responsible for:
 - invoking approved Application Services;
 - displaying workflow progress;
 - displaying the final business state; and
-- validating that the workflow executes successfully.
+- validating successful workflow execution.
 
 The demonstration SHALL NOT implement business rules.
 
@@ -72,7 +88,7 @@ Application Services remain responsible for:
 - orchestrating business workflows;
 - coordinating Aggregate collaboration;
 - preserving transaction boundaries (conceptually); and
-- delegating business decisions to the participating Aggregates.
+- delegating business decisions to participating Aggregates.
 
 The demonstration SHALL NOT duplicate orchestration logic.
 
@@ -111,7 +127,13 @@ Student Registered
 
         ▼
 
-Academic Year Active
+Academic Year Created
+
+        │
+
+        ▼
+
+Fee Structure Created
 
         │
 
@@ -123,7 +145,7 @@ Fee Obligation Created
 
         ▼
 
-Discount Applied
+Approved Discount Applied
 
         │
 
@@ -141,13 +163,7 @@ Payment Allocated
 
         ▼
 
-Outstanding Amount Recalculated
-
-        │
-
-        ▼
-
-Financial Status Updated
+Outstanding Amount Verified
 
         │
 
@@ -165,7 +181,7 @@ Receipt Corrected
 
         ▼
 
-Final Financial Summary Displayed
+Final Business Summary Displayed
 ```
 
 Each step SHALL complete successfully before the next step begins.
@@ -176,8 +192,6 @@ Each step SHALL complete successfully before the next step begins.
 
 The demonstration SHOULD follow a clear and deterministic execution order.
 
-Example sequence:
-
 ```text
 Create Student
 
@@ -187,11 +201,15 @@ Create Academic Year
 
 ↓
 
+Create Fee Structure
+
+↓
+
 Generate Fee Obligation
 
 ↓
 
-Apply Discount
+Apply Approved Discount
 
 ↓
 
@@ -207,10 +225,6 @@ Verify Outstanding Amount
 
 ↓
 
-Verify Financial Status
-
-↓
-
 Issue Receipt
 
 ↓
@@ -219,12 +233,10 @@ Correct Receipt
 
 ↓
 
-Display Summary
+Display Final Business Summary
 ```
 
-The exact implementation remains flexible provided the approved business workflow is preserved.
-
----
+The exact implementation remains flexible provided the approved workflow is preserved.
 
 # Validation Responsibilities
 
@@ -233,7 +245,7 @@ The demonstration SHALL verify that:
 - every Application Service completes successfully;
 - every Aggregate preserves its documented Business Invariants;
 - Outstanding Amount remains mathematically correct;
-- Financial Status reflects the final business state;
+- Aggregate lifecycle consistency;
 - Receipt correction preserves immutable audit history; and
 - no invalid lifecycle transitions occur.
 
@@ -250,15 +262,19 @@ Student
 
 Academic Year
 
+Fee Structure
+
 Fee Obligation
 
-Outstanding Amount
+Original Obligation Amount
 
-Financial Status
-
-Discount Applied
+Applied Discounts
 
 Payment Recorded
+
+Payment Allocations
+
+Outstanding Amount
 
 Receipt Number
 
@@ -280,7 +296,7 @@ The test SHOULD verify:
 - workflow completes successfully;
 - expected Aggregate states exist;
 - Outstanding Amount is correct;
-- Financial Status is correct;
+- Aggregate lifecycle consistency;
 - Receipt lifecycle is correct;
 - Correction History is preserved; and
 - all documented Business Invariants remain satisfied.
@@ -300,6 +316,10 @@ Starting Functional MVP Demonstration...
 
 ✓ Student registered
 
+✓ Academic Year created
+
+✓ Fee Structure created
+
 ✓ Fee Obligation generated
 
 ✓ Discount applied
@@ -308,9 +328,7 @@ Starting Functional MVP Demonstration...
 
 ✓ Payment allocated
 
-✓ Outstanding balance verified
-
-✓ Financial status updated
+✓ Outstanding Amount verified
 
 ✓ Receipt issued
 
@@ -380,7 +398,6 @@ Before implementation is considered complete, verify:
 - Complete business workflow demonstrated.
 - Workflow validation test passes.
 - Outstanding Amount verified.
-- Financial Status verified.
 - Receipt correction verified.
 - Aggregate ownership preserved.
 - Business Invariants preserved.

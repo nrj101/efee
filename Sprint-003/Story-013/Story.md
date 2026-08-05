@@ -1,30 +1,28 @@
-# Story-013
+# Story-013 — Record Payment Allocation Application Service
 
 ```yaml
 ---
 story_id: STORY-013
-sprint: Sprint-003
-
 title: Payment Service — Payment Allocation
-
+version: 2.0.0
 status: Approved
 
 owner: Product Owner
 reviewer: CTO
 
-created: 2026-07-28
-last_updated: 2026-07-28
+sprint: Sprint-003
 
-template: AI-TPL-003 v1.2.0
+template: AI-TPL-005 v1.0.0
 
 related_documents:
-  - ../../../../architecture/ApplicationServices.md
-  - ../../../../architecture/aggregates/FeeObligation.md
-  - ../../../../architecture/aggregates/Payment.md
-  - ../../../../technical-specification/aggregates/FeeObligation.md
-  - ../../../../technical-specification/aggregates/Payment.md
-  - ../../../../spec/docs/BusinessRules.md
-  - ../../../../spec/docs/workflows/PaymentManagement.md
+  - ProductSpecification.md
+  - SoftwareArchitecture.md
+  - SoftwareDomainModel.md
+  - ApplicationServices.md
+  - FeeObligation.md
+  - Payment.md
+  - BusinessRules.md
+  - PaymentManagement.md
 ---
 ```
 
@@ -32,85 +30,57 @@ related_documents:
 
 # Purpose
 
-Extend the existing **PaymentService** Application Service to coordinate the delegation of Payment Allocation to the Fee Obligation Aggregate.
+Extend the synchronized **PaymentService** Application Service to coordinate delegation of Payment Allocation to the Fee Obligation Aggregate.
 
-The Application Service orchestrates the workflow between the Payment Aggregate and the Fee Obligation Aggregate while preserving Aggregate ownership, transaction boundaries and Business Invariants.
+The Application Service orchestrates collaboration between the Payment Aggregate and the Fee Obligation Aggregate while preserving Aggregate ownership boundaries, transaction boundaries and Financial Truth.
 
 The Application Service coordinates the workflow only.
 
-Business rules, Payment Allocation management and financial state remain owned by the participating Aggregates.
+Business rules, Payment Allocation ownership and financial state remain owned by the participating Aggregates.
 
 ---
 
 # Business Capability
 
-Fee Collection Orchestration
-
----
-
-# Business Context
-
-A realised Payment becomes eligible to settle one or more Fee Obligations.
-
-The Payment Aggregate owns the institutional record and lifecycle of the received Payment.
-
-The Fee Obligation Aggregate owns the Student's complete financial responsibility.
-
-The Fee Obligation Aggregate is the authoritative owner of:
-
-- Payment Allocations;
-- Outstanding Amount;
-- Financial Status; and
-- Fee Obligation lifecycle.
-
-The Application Service SHALL NOT manage Payment Allocations directly.
-
-Its responsibility is limited to coordinating the workflow and delegating Payment Allocation to the Fee Obligation Aggregate through its approved public API.
+Record Payment Allocation.
 
 ---
 
 # Scope
 
-## In Scope
+This Story authorizes enhancement of the synchronized PaymentService implementation to support the Record Payment Allocation workflow.
 
-Extend the existing **PaymentService** Application Service to:
+The Application Service coordinates existing Aggregate behaviour only.
 
-- load the required Aggregates;
-- validate workflow preconditions;
-- invoke the appropriate Aggregate operations;
-- coordinate persistence;
-- preserve transaction boundaries; and
-- return the application result.
+This Story assumes successful completion of Story-010 and Story-011.
 
 ---
 
-## Out of Scope
+# Implementation Scope
 
-This Story SHALL NOT implement:
+This Story authorizes implementation of:
 
-- Payment business rules;
-- Fee Obligation business rules;
-- Payment Allocation calculations;
-- Payment Allocation ownership;
-- Outstanding Amount calculations;
-- Financial Status management;
-- Receipt generation;
-- Discount processing;
-- approval workflows;
-- persistence implementation;
-- REST APIs;
-- messaging;
-- security;
-- reporting; or
-- user interface behaviour.
+- Application Service orchestration;
+- Aggregate retrieval;
+- workflow precondition validation;
+- invocation of approved Aggregate operations;
+- persistence coordination;
+- transaction coordination; and
+- unit tests validating orchestration behaviour.
+
+This Story SHALL NOT introduce new business rules.
 
 ---
 
 # Engineering Contract
 
-The Developer SHALL implement only the behaviour required by this Story.
+The Developer SHALL implement only the orchestration behaviour required by this Story.
 
-Previously approved behaviour SHALL be preserved unless explicitly modified by this Story.
+The synchronized production implementation SHALL be treated as the engineering baseline.
+
+Previously approved Aggregate behaviour SHALL be preserved.
+
+Business rules SHALL remain owned exclusively by the participating Aggregates.
 
 Only artifacts explicitly authorized by the approved Implementation Contract MAY be modified.
 
@@ -118,17 +88,34 @@ Only artifacts explicitly authorized by the approved Implementation Contract MAY
 
 # Context Scope
 
-The following artifacts provide the complete engineering context required to implement this Story.
+## Existing Production Source
 
-## Primary Documents
+```text
+source/
+    PaymentService.java
+    Payment.java
+    PaymentLifecycle.java
+    FeeObligation.java
+```
 
-- ApplicationServices.md
-- Payment Aggregate Design
-- Fee Obligation Aggregate Design
-- Payment Aggregate Technical Specification
-- Fee Obligation Aggregate Technical Specification
-- Business Rules
-- Payment Management Workflow
+## Existing Production Tests
+
+```text
+tests/
+    PaymentServiceTest.java
+```
+
+## Engineering Specifications
+
+```text
+SoftwareArchitecture.md
+SoftwareDomainModel.md
+ApplicationServices.md
+Payment.md
+FeeObligation.md
+BusinessRules.md
+PaymentManagement.md
+```
 
 Artifacts included within the Context Scope MAY be used to understand the implementation but SHALL NOT be modified unless explicitly included within the approved Implementation Contract.
 
@@ -136,11 +123,7 @@ Artifacts included within the Context Scope MAY be used to understand the implem
 
 # Implementation Contract
 
-This Story authorizes implementation only within the approved scope defined below.
-
-Artifacts not explicitly listed SHALL NOT be created or modified unless required to preserve compilation or approved architectural consistency.
-
----
+Only the following artifacts MAY be modified.
 
 ## Write Scope
 
@@ -164,6 +147,8 @@ Artifacts not explicitly listed SHALL NOT be created or modified unless required
 /Sprint-003/Story-013/README.md
 ```
 
+No additional implementation artifacts are approved.
+
 ---
 
 ## Output Locations
@@ -181,26 +166,29 @@ Artifacts not explicitly listed SHALL NOT be created or modified unless required
 
 Implementation depends upon the approved:
 
-- ApplicationServices.md;
+- Product Specification;
+- Software Architecture;
+- Software Domain Model;
+- Application Service Architecture;
 - Payment Aggregate Technical Specification;
 - Fee Obligation Aggregate Technical Specification;
-- Payment Aggregate Design;
-- Fee Obligation Aggregate Design;
 - Business Rules; and
 - Payment Management Workflow.
 
-Implementation SHALL NOT depend upon implementation details of previous Stories.
+Implementation SHALL begin from the synchronized production implementation established by Stories-010 and 011.
+
+Implementation SHALL NOT depend upon previous Story Package implementations.
 
 ---
 
 # Preconditions
 
-The following assumptions hold before execution.
+Before execution:
 
-- Payment Aggregate implementation already exists.
-- Fee Obligation Aggregate implementation already exists.
-- PaymentService already exists.
-- Repository interfaces already exist.
+- Payment Aggregate exists.
+- Fee Obligation Aggregate exists.
+- PaymentService exists.
+- Repository interfaces exist.
 - Aggregate contracts are approved.
 - Payment Allocation behaviour already exists inside the Fee Obligation Aggregate.
 
@@ -210,69 +198,65 @@ The following assumptions hold before execution.
 
 The PaymentService SHALL:
 
-1. retrieve the requested Payment;
-2. verify that the Payment exists;
-3. verify that the Payment is eligible for allocation;
-4. retrieve the target Fee Obligation;
-5. verify that the Fee Obligation exists;
-6. delegate Payment Allocation to the Fee Obligation Aggregate through its approved public API;
-7. persist the updated Fee Obligation;
+1. retrieve the Payment;
+2. verify Payment exists;
+3. verify Payment is eligible for allocation;
+4. retrieve the Fee Obligation;
+5. verify Fee Obligation exists;
+6. invoke FeeObligation.allocatePayment(...);
+7. coordinate persistence;
 8. preserve Aggregate ownership boundaries;
-9. preserve transactional consistency; and
+9. preserve transaction boundaries; and
 10. return the application result.
 
-The Application Service SHALL coordinate the workflow only.
-
-Business decisions remain inside the participating Aggregates.
+Business rules SHALL remain inside the participating Aggregates.
 
 ---
 
 # Non-Functional Requirements
 
-The implementation SHALL:
+Implementation SHALL:
 
 - remain stateless;
 - own no business state;
-- avoid business calculations;
+- perform no business calculations;
 - never manage Payment Allocations directly;
 - never calculate Outstanding Amount;
-- never determine Financial Status;
+- never update Aggregate lifecycle directly;
 - preserve Aggregate autonomy;
-- preserve transactional integrity;
-- remain implementation independent with respect to infrastructure concerns; and
+- preserve transaction boundaries;
+- remain infrastructure independent; and
 - conform to the approved Software Architecture.
 
 ---
 
 # Acceptance Criteria
 
-The Story is complete when:
+The Application Service SHALL:
 
-- the PaymentService coordinates the approved workflow;
-- Aggregate ownership remains preserved;
-- Payment state is never modified outside the Payment Aggregate;
-- Payment Allocations are created only by the Fee Obligation Aggregate;
-- Fee Obligation state is modified only through its approved public API;
-- no business rules exist within the Application Service;
-- transaction boundaries remain explicit; and
-- all new tests pass.
+- coordinate the approved workflow;
+- invoke only approved Aggregate operations;
+- preserve Aggregate ownership boundaries;
+- preserve Financial Truth;
+- preserve transaction boundaries;
+- avoid implementing business rules;
+- avoid modifying Aggregate state directly; and
+- remain internally consistent after every successful orchestration.
 
 ---
 
 # Implementation Constraints
 
-The implementation SHALL NOT:
+Implementation SHALL NOT:
 
 - modify Aggregate internal state directly;
-- create or manage Payment Allocations;
-- bypass Aggregate public operations;
-- duplicate business rules;
+- create Payment Allocations;
 - calculate Outstanding Amount;
-- determine Financial Status;
-- perform Receipt generation;
-- implement infrastructure concerns outside the approved scope;
+- update Aggregate lifecycle directly;
+- duplicate Aggregate business rules;
+- bypass Aggregate public APIs;
 - introduce undocumented responsibilities; or
-- violate approved Aggregate ownership boundaries.
+- violate Aggregate ownership boundaries.
 
 ---
 
@@ -280,26 +264,27 @@ The implementation SHALL NOT:
 
 The Story is complete when:
 
-- implementation satisfies every Functional Requirement;
-- all Acceptance Criteria are met;
-- implementation conforms to the approved Application Service architecture;
-- Aggregate boundaries remain preserved;
-- repository interactions remain orchestration only;
-- implementation follows the approved Story Package;
-- README.md accurately documents the completed implementation; and
-- no undocumented architectural decisions are introduced.
+- every Functional Requirement has been implemented;
+- all Acceptance Criteria have been satisfied;
+- Application Service architecture has been preserved;
+- Aggregate ownership remains preserved;
+- repository interaction remains orchestration only;
+- only approved artifacts have been modified;
+- README.md accurately documents the implementation;
+- ImplementationGuide.md reflects the implemented design; and
+- all new tests pass.
 
 ---
 
 # Notes
 
-This Story extends the existing **PaymentService** introduced in Sprint-002.
+This Story extends the existing PaymentService introduced during Sprint-002.
 
-The Application Service coordinates collaboration between the Payment Aggregate and the Fee Obligation Aggregate without assuming ownership of business state or business rules.
+Payment Allocation remains exclusively owned by the Fee Obligation Aggregate.
 
-Payment Allocation remains exclusively owned and managed by the Fee Obligation Aggregate.
+The Application Service coordinates collaboration only.
 
-The financial effect of a Payment is realised only through the Fee Obligation Aggregate.
+No financial behaviour is transferred from the participating Aggregates.
 
 ---
 
@@ -307,5 +292,6 @@ The financial effect of a Payment is realised only through the Fee Obligation Ag
 
 | Version | Date | Description |
 |----------|------|-------------|
-| 1.0.0 | 2026-07-28 | Initial approved Story for implementing the Record Payment Allocation Application Service. |
-| 1.2.0 | 2026-07-28 | Updated to enhance the existing PaymentService, introduced the standardized Implementation Contract, authorized README.md as a mandatory implementation deliverable, clarified Aggregate ownership of Payment Allocation, and aligned with AI-TPL-003 v1.2.0. |
+| 1.0.0 | Initial version. |
+| 1.2.0 | Standardized Story Package and Implementation Contract. |
+| 2.0.0 | Adopted AI-TPL-005 Application Service Story template, aligned with the synchronized implementation baseline established by Story-010, incorporated the Software Domain Model as authoritative engineering context, and clarified that the Application Service performs orchestration only while Aggregate operations maintain lifecycle consistency and Financial Truth. |

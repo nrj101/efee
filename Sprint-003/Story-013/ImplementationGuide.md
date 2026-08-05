@@ -37,12 +37,12 @@ The Application Service is responsible for:
 - coordinating persistence;
 - preserving transaction boundaries; and
 - returning the application result.
+- coordinating operations that preserve Aggregate lifecycle consistency
 
 The Application Service SHALL NOT:
 
 - create Payment Allocations;
 - manage Outstanding Amount;
-- determine Financial Status;
 - modify Aggregate internal state;
 - perform business calculations; or
 - own business rules.
@@ -68,7 +68,6 @@ The Fee Obligation Aggregate owns:
 
 - Payment Allocations;
 - Outstanding Amount;
-- Financial Status;
 - Fee Obligation lifecycle; and
 - all Business Invariants related to the Student's financial responsibility.
 
@@ -162,10 +161,10 @@ The Application Service MAY validate:
 The Fee Obligation Aggregate SHALL validate:
 
 - Payment Allocation rules;
-- allocation eligibility;
+- Allocation eligibility;
 - Outstanding Amount updates;
-- Financial Status transitions; and
-- all approved Business Invariants.
+- Lifecycle transitions; and
+- All approved Business Invariants.
 
 The Payment Aggregate SHALL validate only Payment-related lifecycle rules.
 
@@ -251,7 +250,6 @@ Implementation SHALL NOT:
 
 - create Payment Allocations;
 - modify Outstanding Amount;
-- determine Financial Status;
 - modify Aggregate internal state directly;
 - bypass Aggregate public operations;
 - duplicate Aggregate business rules;

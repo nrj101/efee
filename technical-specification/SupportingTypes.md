@@ -4,14 +4,14 @@
 ---
 document_id: TECH-SUPPORT-001
 title: Supporting Type Technical Specification
-version: 1.0.0
-status: Draft
+version: 1.1.0
+status: Approved
 
 owner: Product Owner
-reviewer: Chief Architect
+reviewer: CTO
 
 created: 2026-07-17
-last_updated: 2026-07-17
+last_updated: 2026-07-30
 ---
 ```
 
@@ -19,21 +19,43 @@ last_updated: 2026-07-17
 
 # Purpose
 
-This document defines the approved public contracts for Supporting Types used by Aggregate Technical Specifications.
+This document defines the authoritative implementation contracts for Supporting Types owned by Aggregate Roots.
 
-Supporting Types encapsulate reusable business behaviour that is owned by an Aggregate but does not justify becoming an Aggregate or a standalone domain object.
+Supporting Types encapsulate reusable business behaviour and financial facts that belong to an Aggregate but do not justify becoming independent Aggregates.
 
 This specification defines:
 
+- ownership;
 - responsibilities;
 - owned state;
-- public operations;
-- invariants; and
-- ownership constraints.
+- construction contract;
+- approved public operations;
+- business invariants; and
+- implementation constraints.
 
-Supporting Types SHALL NOT own independent business identity.
+This specification intentionally refines the Software Domain Model.
 
-Supporting Types SHALL exist only as part of their owning Aggregate.
+It defines **how Supporting Types are implemented**, while the Software Domain Model defines **why they exist**.
+
+---
+
+# General Principles
+
+Supporting Types SHALL:
+
+- belong to exactly one Aggregate;
+- have no independent lifecycle;
+- have no independent business identity;
+- never transfer ownership between Aggregates;
+- preserve only the business truth assigned to them;
+- participate only through their owning Aggregate.
+
+Supporting Types SHALL NOT:
+
+- expose public setters;
+- own references to collaborating Aggregates;
+- modify Aggregate state directly;
+- introduce business behaviour outside their approved responsibilities.
 
 ---
 
@@ -41,154 +63,265 @@ Supporting Types SHALL exist only as part of their owning Aggregate.
 
 ---
 
-## CorrectionHistory
+# CorrectionHistory
 
-### Purpose
+## Purpose
 
 Preserves the complete historical record of approved Receipt corrections.
 
-### Owner
+## Owner
 
 Receipt Aggregate
 
-### Responsibilities
+## Responsibilities
 
-- preserve every approved correction;
+- preserve correction history;
 - preserve historical ordering;
-- prohibit removal of historical corrections.
+- prohibit historical removal.
 
-### Owned State
+## Owned State
 
 | State | Type | Mutable |
 |---------|------|----------|
 | corrections | Collection of Correction Entries | Yes |
 
-### Public Operations
+## Construction
 
-| Operation | Purpose |
-|------------|---------|
-| addCorrection(description) | Records a new approved correction |
-| getCorrections() | Returns historical corrections |
+```
+CorrectionHistory()
+```
 
-### Invariants
+## Public Operations
+
+```
+addCorrection(description)
+
+getCorrections()
+```
+
+## Business Invariants
 
 - Corrections are append-only.
-- Historical corrections shall never be removed.
 - Ordering shall be preserved.
+- Historical entries shall never be removed.
 
 ---
 
-## ObligationLine
+# ObligationLine
 
-### Purpose
+## Purpose
 
-Represents a single financial obligation owned by a Fee Obligation.
+Represents the original financial responsibility for a single Fee Component.
 
-### Owner
+## Owner
 
-Fee Obligation Aggregate
+FeeObligation Aggregate
 
-### Responsibilities
+## Responsibilities
 
-- preserve fee component reference;
-- preserve obligation amount.
+- preserve Fee Component reference;
+- preserve original obligation amount.
 
-### Owned State
+## Owned State
 
 | State | Type | Mutable |
 |---------|------|----------|
 | obligationLineIdentifier | Obligation Line Identifier | No |
 | feeComponentIdentifier | Fee Component Identifier | No |
-| obligationAmount | Monetary Amount | Yes |
+| obligationAmount | Monetary Amount | No |
 
-### Public Operations
+## Construction
 
-No public behaviour beyond construction and approved accessors.
+```
+ObligationLine(
+    obligationLineIdentifier,
+    feeComponentIdentifier,
+    obligationAmount
+)
+```
 
-### Invariants
+## Public Operations
+
+```
+getObligationLineIdentifier()
+
+getFeeComponentIdentifier()
+
+getObligationAmount()
+```
+
+## Business Invariants
 
 - Identifier is immutable.
 - Fee Component reference is immutable.
-- Obligation Amount shall never be negative.
+- Original Obligation Amount is immutable.
+- Original Obligation Amount shall never be negative.
 
 ---
 
-## AppliedDiscount
+# AppliedDiscount
 
-### Purpose
+## Purpose
 
-Represents an approved Discount applied to a Fee Obligation.
+Represents the financial application of an approved Discount.
 
-### Owner
+AppliedDiscount is an immutable financial fact.
 
-Fee Obligation Aggregate
+## Owner
 
-### Responsibilities
+FeeObligation Aggregate
 
-- preserve applied Discount reference;
-- preserve applied financial value.
+## Responsibilities
 
-### Owned State
+- preserve Discount reference;
+- preserve Obligation Line reference;
+- preserve applied discount amount;
+- preserve application timestamp;
+- preserve application reason where applicable.
+
+## Owned State
 
 | State | Type | Mutable |
 |---------|------|----------|
 | discountIdentifier | Discount Identifier | No |
-| discountAmount | Monetary Amount | Yes |
+| obligationLineIdentifier | Obligation Line Identifier | No |
+| appliedAmount | Monetary Amount | No |
+| applicationTimestamp | Instant | No |
+| applicationReason | String | No |
 
-### Public Operations
+## Construction
 
-No public behaviour beyond construction and approved accessors.
+```
+AppliedDiscount(
+    discountIdentifier,
+    obligationLineIdentifier,
+    appliedAmount,
+    applicationTimestamp,
+    applicationReason
+)
+```
 
-### Invariants
+## Public Operations
 
+Approved accessors only.
+
+## Business Invariants
+
+- Applied Discounts are immutable.
 - Discount Identifier is immutable.
-- Discount Amount shall never be negative.
+- Obligation Line reference is immutable.
+- Applied Amount shall never be negative.
+- Historical financial facts shall never be modified.
 
 ---
 
-## PaymentAllocation
+# PaymentAllocation
 
-### Purpose
+## Purpose
 
-Represents the allocation of a Payment to a Fee Obligation.
+Represents the financial application of a realised Payment to an Obligation Line owned by a FeeObligation Aggregate.
 
-### Owner
+PaymentAllocation is an immutable financial fact.
 
-Fee Obligation Aggregate
+## Owner
 
-### Responsibilities
+FeeObligation Aggregate
+
+## Responsibilities
 
 - preserve Payment reference;
-- preserve allocated amount.
+- preserve Obligation Line reference;
+- preserve allocated amount;
+- preserve allocation timestamp;
+- preserve allocation reason where applicable.
 
-### Owned State
+## Owned State
 
 | State | Type | Mutable |
 |---------|------|----------|
 | paymentIdentifier | Payment Identifier | No |
-| allocatedAmount | Monetary Amount | Yes |
+| obligationLineIdentifier | Obligation Line Identifier | No |
+| allocatedAmount | Monetary Amount | No |
+| allocationTimestamp | Instant | No |
+| allocationReason | String | No |
 
-### Public Operations
+## Construction
 
-No public behaviour beyond construction and approved accessors.
+```
+PaymentAllocation(
+    paymentIdentifier,
+    obligationLineIdentifier,
+    allocatedAmount,
+    allocationTimestamp,
+    allocationReason
+)
+```
 
-### Invariants
+## Public Operations
 
+```
+getPaymentIdentifier()
+
+getObligationLineIdentifier()
+
+getAllocatedAmount()
+
+getAllocationTimestamp()
+
+getAllocationReason()
+```
+
+No additional public behaviour is approved.
+
+## Business Invariants
+
+- Payment Allocation is immutable.
 - Payment Identifier is immutable.
+- Obligation Line reference is immutable.
 - Allocated Amount shall never be negative.
+- Allocation Timestamp shall never change.
+- Historical financial facts shall never be modified.
+
+---
+
+# Implementation Constraints
+
+Implementations SHALL:
+
+- validate constructor arguments;
+- preserve all Business Invariants;
+- expose only approved public operations;
+- remain immutable unless explicitly documented otherwise.
+
+Implementations SHALL NOT:
+
+- expose public setters;
+- expose undocumented operations;
+- modify collaborating Aggregates;
+- introduce additional business state;
+- introduce additional business responsibilities.
+
+Implementation technology remains outside the scope of this specification.
 
 ---
 
 # Traceability
 
-All Supporting Types SHALL remain traceable to their owning Aggregate Technical Specification.
+Every Supporting Type SHALL remain fully traceable to:
+
+- Software Domain Model
+- Aggregate Technical Specification
+- Story Implementation
+
+No Supporting Type may introduce business behaviour not approved by those specifications.
 
 ---
 
 # Related Documents
 
-- TECH-STD-001
+- SoftwareDomainModel.md
 - Aggregate Technical Specifications
+- Engineering Constitution
 
 ---
 
@@ -196,10 +329,16 @@ All Supporting Types SHALL remain traceable to their owning Aggregate Technical 
 
 | Version | Date | Description |
 |----------|------|-------------|
-| 1.0.0 | 2026-07-17 | Initial Supporting Type Technical Specification. |
+| 1.0.0 | 2026-07-17 | Initial version |
+| 1.1.0 | 2026-07-30 | Aligned with Software Domain Model. Introduced construction contracts, implementation constraints, immutable financial facts, richer PaymentAllocation and AppliedDiscount contracts, and standardized public APIs. |
 
 ---
 
 # Approval
 
-**Status:** Draft
+Status: Approved
+
+Approved By
+
+- Product Owner
+- CTO

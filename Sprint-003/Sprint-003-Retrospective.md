@@ -4,3 +4,30 @@ Aggregate Enhancement Stories start with the existing approved "production" code
 
 Add "template" heading to each of the Story.md metadata, so that we know what type of story is this, and what template it was created from.
 
+Payment Allocation Supporting Type update to match software domain model <=> Obligation Line 
+
+Whenever the Software Domain Model and a Technical Specification describe the same Supporting Type, the Software Domain Model is the authoritative semantic definition. The Technical Specification SHALL refine that definition into an implementation contract and SHALL remain semantically equivalent.
+
+When a Story introduces a new Supporting Type approved by the Software Domain Model or SupportingTypes.md, the Story SHALL explicitly authorize creation of the corresponding source file and unit test within the Write Scope.
+
+Whenever an approved specification changes in a way that requires updating an existing implementation without introducing a new business capability, create a new Story whose sole purpose is to synchronize the implementation with the latest approved specifications.
+
+
+AI Prompt instruction to preserve existing production code whenever doubt in terminology or naming convention:
+
+Synchronization Stories are conservative.
+
+The objective is to minimize implementation churn.
+
+Preserve existing production behavior wherever possible.
+
+Do not remove implementation unless there is explicit evidence that the
+behavior has become invalid.
+
+When multiple interpretations are possible, prefer the interpretation
+that preserves existing implementation.
+
+Unless an approved specification explicitly deprecates or removes this operation, please preserve the existing API. Synchronization stories should minimize implementation churn and avoid removing behavior without direct specification support.
+
+When removing existing implementation during synchronization, the implementation SHOULD identify the approving specification (or version history) that authorizes the removal.
+

@@ -4,17 +4,18 @@
 ---
 document_id: ATS-FEEOBLIGATION-001
 title: Fee Obligation Aggregate Technical Specification
-version: 1.4.0
+version: 1.5.0
 status: Approved
 
 owner: Product Owner
 reviewer: CTO
 
 created: 2026-07-06
-last_updated: 2026-07-17
+last_updated: 2026-07-30
 
 related_documents:
   - ../../spec/docs/SoftwareDomainModel.md
+  - ../../spec/docs/SupportingTypes.md
   - ../../spec/docs/BusinessRules.md
   - ../../spec/docs/workflows/FeeObligationManagement.md
   - ../../spec/docs/rfc/RFC-001-Financial-Truth-Model.md
@@ -37,10 +38,12 @@ The Fee Obligation Aggregate Technical Specification defines:
 - lifecycle behaviour;
 - business invariants;
 - public operations;
-- approved supporting types; and
+- approved Supporting Types; and
 - persistence traceability.
 
 It specifies **what** the Fee Obligation Aggregate must do without prescribing **how** it is implemented.
+
+Supporting Type implementation contracts are defined by **SupportingTypes.md**.
 
 ---
 
@@ -52,10 +55,11 @@ It is responsible for:
 
 - preserving Fee Obligation identity;
 - maintaining Student, Academic Year and Fee Structure references;
-- managing the owned Obligation Line collection;
-- managing Applied Discounts;
-- managing Payment Allocations;
-- maintaining the derived Outstanding Amount; and
+- preserving the original Obligation Lines;
+- managing Applied Discounts as immutable financial facts;
+- managing Payment Allocations as immutable financial facts;
+- deriving and maintaining Outstanding Amount;
+- preserving historical financial truth; and
 - managing the Fee Obligation lifecycle.
 
 The Fee Obligation Aggregate intentionally does **not** own:
@@ -79,15 +83,16 @@ The Fee Obligation Aggregate owns the following business state.
 
 | State | Type | Required | Mutable | Description |
 |--------|------|----------|----------|-------------|
-| feeObligationIdentifier | Fee Obligation Identifier | Yes | No | Immutable Fee Obligation identifier |
+| feeObligationIdentifier | Fee Obligation Identifier | Yes | No | Immutable Aggregate identity |
 | studentIdentifier | Student Identifier | Yes | No | Student responsible for the obligation |
 | academicYearIdentifier | Academic Year Identifier | Yes | No | Governing Academic Year |
 | feeStructureIdentifier | Fee Structure Identifier | Yes | No | Governing Fee Structure |
-| obligationLines | Collection<ObligationLine> | Yes | Yes | Owned financial obligations |
-| appliedDiscounts | Collection<AppliedDiscount> | Yes | Yes | Discounts applied to the obligation |
-| paymentAllocations | Collection<PaymentAllocation> | Yes | Yes | Payments allocated to the obligation |
-| outstandingAmount | Monetary Amount | Yes | Yes | Derived outstanding balance maintained by the Aggregate |
-| lifecycleState | Fee Obligation Lifecycle | Yes | Yes | Current Fee Obligation lifecycle |
+| obligationLines | Collection\<ObligationLine\> | Yes | No | Original financial obligations |
+| appliedDiscounts | Collection\<AppliedDiscount\> | Yes | Yes | Immutable financial facts recording approved concessions |
+| paymentAllocations | Collection\<PaymentAllocation\> | Yes | Yes | Immutable financial facts recording realised settlement |
+| outstandingAmount | Monetary Amount | Yes | Yes | Derived Aggregate state |
+| lifecycleState | Fee Obligation Lifecycle | Yes | Yes | Current lifecycle |
+
 
 No additional owned business state is approved.
 
@@ -96,8 +101,6 @@ No additional owned business state is approved.
 # Referenced State
 
 The Fee Obligation Aggregate references externally owned business information but does not own it.
-
-The Aggregate may reference:
 
 | Aggregate | Business Purpose |
 |-----------|------------------|
@@ -121,17 +124,15 @@ The Fee Obligation Aggregate owns one approved derived business state.
 |---------------|--------------|
 | Outstanding Amount | Obligation Lines, Applied Discounts and Payment Allocations |
 
-Outstanding Amount is a derived Aggregate state.
+Outstanding Amount SHALL always be reproducible from the Aggregate's preserved financial facts.
 
 The authoritative financial facts remain:
 
-- Obligation Lines;
-- Applied Discounts; and
-- Payment Allocations.
+- Original Obligation Lines
+- Applied Discounts
+- Payment Allocations
 
-Outstanding Amount SHALL always be reproducible from these owned financial facts.
-
-Outstanding Amount MAY be persisted as an implementation optimisation provided it always remains consistent with its owned financial facts.
+Outstanding Amount MAY be persisted as an implementation optimisation provided it always remains consistent with the preserved financial facts.
 
 No additional derived business state is approved.
 
@@ -160,21 +161,41 @@ Only one lifecycle state may exist at any point in time.
 
 The implementation SHALL preserve the following Business Invariants.
 
+## Identity
+
 - Fee Obligation Identifier is immutable.
 - Student Identifier is immutable.
 - Academic Year Identifier is immutable.
 - Fee Structure Identifier is immutable.
+
+## Obligation Integrity
+
 - Every Fee Obligation contains one or more Obligation Lines.
 - Obligation Line identifiers are unique within the Aggregate.
 - Obligation Lines shall not contain null entries.
-- Applied Discounts reference approved Discounts.
-- Payment Allocations reconcile to realised Payments.
+- Original Obligation Lines represent the financial responsibility established from the governing Fee Structure.
+- Individual Obligation Lines are immutable. 
+- Original Obligation Lines shall never be added, removed or replaced after Aggregate construction.
+
+## Financial Truth
+
+- Applied Discounts are immutable financial facts.
+- Payment Allocations are immutable financial facts.
+- Historical financial facts shall never be modified or deleted.
 - Outstanding Amount shall never become negative.
-- Outstanding Amount shall always remain consistent with the Aggregate's owned financial facts.
-- Outstanding Amount shall always be reproducible from the Aggregate's owned financial facts.
-- Retired Fee Obligations remain immutable.
+- Outstanding Amount shall always remain consistent with preserved financial facts.
+- Outstanding Amount shall always be reproducible from preserved financial facts.
+
+## Ownership
+
+- Applied Discounts belong exclusively to one Fee Obligation.
+- Payment Allocations belong exclusively to one Fee Obligation.
 - Only the Fee Obligation Aggregate may modify its owned state.
 - Aggregate ownership boundaries shall always be preserved.
+
+## Lifecycle
+
+- Retired Fee Obligations remain immutable.
 
 These invariants SHALL remain true throughout every permitted lifecycle transition and business operation.
 
@@ -190,7 +211,9 @@ The following domain types participate in the approved Aggregate contract.
 - Applied Discount
 - Payment Allocation
 
-No additional publicly observable domain types are approved by this specification.
+Supporting Type implementation contracts SHALL conform to SupportingTypes.md.
+
+No additional publicly observable domain types are approved.
 
 ---
 
@@ -218,37 +241,20 @@ Creates a valid Fee Obligation.
 
 The constructor SHALL:
 
-- establish a valid Fee Obligation identity;
-- associate the governing Student;
-- associate the governing Academic Year;
-- associate the governing Fee Structure;
-- establish the initial Obligation Line collection;
+- establish Aggregate identity;
+- associate Student;
+- associate Academic Year;
+- associate Fee Structure;
+- establish the complete original Obligation Lines that define the initial financial responsibility;
 - derive the initial Outstanding Amount;
-- establish the Active lifecycle state; and
+- initialise empty Applied Discounts;
+- initialise empty Payment Allocations;
+- establish the Active lifecycle;
 - preserve all documented Business Invariants.
 
 ---
 
 ## Business Operations
-
-### update(
-    obligationLines
-)
-
-Updates the owned financial obligations.
-
-Preconditions:
-
-- Fee Obligation is Active.
-- One or more valid Obligation Lines are provided.
-
-Postconditions:
-
-- Approved mutable state is updated.
-- Outstanding Amount is recalculated.
-- Business Invariants remain preserved.
-
----
 
 ### applyDiscount(
     appliedDiscount
@@ -256,17 +262,21 @@ Postconditions:
 
 Applies an approved Discount to the Fee Obligation.
 
-Preconditions:
+Applied Discounts represent immutable financial facts.
+
+**Preconditions**
 
 - Fee Obligation is Active.
-- Discount is approved.
+- Discount has been approved.
 - Applied Discount is valid.
+- Applied Discount conforms to SupportingTypes.md.
 
-Postconditions:
+**Postconditions**
 
 - Applied Discount becomes owned by the Aggregate.
 - Outstanding Amount is recalculated.
-- Business Invariants remain preserved.
+- Historical financial facts remain preserved.
+- All Business Invariants remain preserved.
 
 ---
 
@@ -274,18 +284,24 @@ Postconditions:
     paymentAllocation
 )
 
-Records a realised Payment Allocation.
+Records the allocation of a realised Payment.
 
-Preconditions:
+Payment Allocations represent immutable financial facts.
+
+**Preconditions**
 
 - Fee Obligation is Active.
+- Payment has been realised.
 - Payment Allocation is valid.
+- Payment Allocation conforms to SupportingTypes.md.
+- Allocation shall not cause Outstanding Amount to become negative.
 
-Postconditions:
+**Postconditions**
 
 - Payment Allocation becomes owned by the Aggregate.
 - Outstanding Amount is recalculated.
-- Business Invariants remain preserved.
+- Historical financial facts remain preserved.
+- All Business Invariants remain preserved.
 
 ---
 
@@ -293,15 +309,15 @@ Postconditions:
 
 Transitions the Fee Obligation to the Retired lifecycle state.
 
-Preconditions:
+**Preconditions**
 
-- Fee Obligation is currently Active.
+- Fee Obligation is Active.
 
-Postconditions:
+**Postconditions**
 
 - Lifecycle becomes Retired.
-- Historical integrity is preserved.
-- Business Invariants remain preserved.
+- Historical financial information remains preserved.
+- All Business Invariants remain preserved.
 
 ---
 
@@ -327,7 +343,7 @@ getOutstandingAmount()
 getLifecycleState()
 ```
 
-Accessors expose approved Fee Obligation information only.
+Accessors expose approved Aggregate information only.
 
 Accessors SHALL NOT modify Aggregate state.
 
@@ -339,86 +355,91 @@ No additional public operations are approved by this specification.
 
 The following Supporting Types participate in the approved Aggregate contract.
 
+Their implementation contracts are defined by **SupportingTypes.md**.
+
+---
+
 ## Fee Obligation Identifier
 
 Defines the immutable business identity of a Fee Obligation.
 
-Responsibilities:
+Responsibilities
 
 - uniquely identify a Fee Obligation;
-- remain immutable throughout the Fee Obligation lifecycle.
+- remain immutable throughout the Aggregate lifecycle.
 
-Business Invariants:
+Business Invariants
 
-- Identifier shall never change.
-- Identifier shall uniquely identify exactly one Fee Obligation.
+- Identifier never changes.
+- Identifier uniquely identifies exactly one Fee Obligation.
 
 ---
 
 ## Obligation Line
 
-Defines a single financial obligation owned by the Fee Obligation Aggregate.
+Defines a single original financial obligation.
 
-Responsibilities:
+Responsibilities
 
-- represent an individual financial obligation;
-- preserve the charge amount;
-- remain owned exclusively by the Fee Obligation Aggregate.
+- preserve the original Fee Component responsibility;
+- preserve the original obligation amount.
 
-Business Invariants:
+Business Invariants
 
 - Every Obligation Line belongs to exactly one Fee Obligation.
-- Obligation Line identifiers are unique within a Fee Obligation.
-- Null Obligation Lines are not permitted.
+- Every Obligation Line is immutable.
+- Original Obligation Amount is immutable.
 
 ---
 
 ## Applied Discount
 
-Defines the application of an approved Discount to a Fee Obligation.
+Defines the immutable application of an approved Discount.
 
-Responsibilities:
+Responsibilities
 
-- record the application of an approved Discount;
-- preserve the financial concession applied to the obligation.
+- preserve Discount application;
+- preserve financial concession history.
 
-Business Invariants:
+Business Invariants
 
-- Every Applied Discount references an approved Discount.
 - Every Applied Discount belongs to exactly one Fee Obligation.
+- Applied Discounts are immutable financial facts.
+- Historical Applied Discounts are never modified.
 
 ---
 
 ## Payment Allocation
 
-Defines the allocation of a realised Payment to a Fee Obligation.
+Defines the immutable application of a realised Payment.
 
-Responsibilities:
+Responsibilities
 
-- record settlement of financial responsibility;
-- preserve payment allocation information.
+- preserve settlement history;
+- preserve allocation history.
 
-Business Invariants:
+Business Invariants
 
 - Every Payment Allocation belongs to exactly one Fee Obligation.
-- Payment Allocations reconcile to realised Payments.
+- Payment Allocations are immutable financial facts.
+- Historical Payment Allocations are never modified.
 
 ---
 
 ## Fee Obligation Lifecycle
 
-Defines the approved lifecycle states of a Fee Obligation.
+Defines the approved lifecycle of the Aggregate.
 
-Responsibilities:
+Responsibilities
 
-- represent the current operational state;
-- govern permitted lifecycle transitions.
+- represent operational state;
+- govern lifecycle transitions.
 
-Business Invariants:
+Business Invariants
 
-- Only one lifecycle state may exist at any point in time.
-- Lifecycle transitions shall follow the approved lifecycle.
-- Retired Fee Obligations are immutable.
+- Only one lifecycle state exists at any time.
+- Lifecycle transitions follow the approved lifecycle.
+- Retired Fee Obligations remain immutable.
 
 ---
 
@@ -444,11 +465,11 @@ The Fee Obligation Aggregate does not persist:
 - Students;
 - Academic Years;
 - Fee Structures;
-- Discount approvals;
+- Discount definitions;
 - Payments; or
 - Receipts.
 
-Persistent representation SHALL remain consistent with this Aggregate Technical Specification and the Aggregate Persistence Model.
+Persistent representation SHALL remain consistent with this Aggregate Technical Specification, SupportingTypes.md and the Software Domain Model.
 
 ---
 
@@ -458,7 +479,8 @@ Implementation SHALL preserve:
 
 - Fee Obligation identity integrity;
 - governing reference integrity;
-- financial fact integrity;
+- historical financial truth;
+- immutable financial facts;
 - Outstanding Amount consistency;
 - lifecycle integrity;
 - Aggregate ownership boundaries; and
@@ -475,10 +497,10 @@ The Fee Obligation Aggregate collaborates with the following Aggregates.
 | Aggregate | Collaboration Purpose |
 |-----------|-----------------------|
 | Student | Establish financial ownership |
-| Academic Year | Define the governing academic period |
-| Fee Structure | Define the governing charging policy |
-| Discount | Validate and apply approved concessions |
-| Payment | Validate realised payment allocations |
+| Academic Year | Define governing academic period |
+| Fee Structure | Define original charging policy |
+| Discount | Validate approved Discounts |
+| Payment | Validate realised Payments |
 
 Collaborations SHALL occur exclusively through approved Aggregate references.
 
@@ -490,25 +512,30 @@ Ownership of business truth SHALL NOT transfer between collaborating Aggregates.
 
 # Implementation Constraints
 
-Implementation SHALL:
+Implementation SHALL
 
 - validate constructor inputs;
-- validate business operation inputs;
+- validate every business operation;
 - preserve Aggregate ownership;
 - preserve lifecycle integrity;
-- preserve financial consistency;
+- preserve historical financial truth;
+- preserve immutable financial facts;
 - maintain Outstanding Amount consistency;
-- reject duplicate Obligation Lines;
+- reject duplicate Obligation Line identifiers;
 - reject null Obligation Lines;
+- prevent modification of Original Obligation Lines after Aggregate construction;
+- prevent Outstanding Amount becoming negative;
 - preserve all documented Business Invariants; and
 - prevent external modification of owned collections.
 
-Implementation SHALL NOT:
+Implementation SHALL NOT
 
 - expose mutable internal collections;
 - expose public setters;
 - permit arbitrary modification of Outstanding Amount;
-- allow modification after retirement;
+- modify historical Applied Discounts;
+- modify historical Payment Allocations;
+- modify Retired Fee Obligations;
 - expose undocumented public operations;
 - introduce undocumented Aggregate state; or
 - violate Aggregate ownership boundaries.
@@ -519,9 +546,17 @@ Implementation technology remains outside the scope of this specification.
 
 # Story Traceability
 
-Initially implemented through:
+Initially implemented through
 
 - Sprint-001 / Story-005
+
+Synchronized with this specification through
+
+- Sprint-003 / Story-010
+
+Extended through
+
+- Sprint-003 / Story-011 (Payment Allocation)
 
 Future Stories MAY extend implementation while preserving this Aggregate Technical Specification.
 
@@ -530,6 +565,7 @@ Future Stories MAY extend implementation while preserving this Aggregate Technic
 # Related Documents
 
 - SoftwareDomainModel.md
+- SupportingTypes.md
 - BusinessRules.md
 - FeeObligationManagement.md
 - RFC-001 – Financial Truth Model
@@ -543,9 +579,10 @@ Future Stories MAY extend implementation while preserving this Aggregate Technic
 |----------|------|-------------|
 | 1.0.0 | 2026-07-06 | Initial version. |
 | 1.1.0 | 2026-07-13 | Added complete Aggregate contract, Public API, Aggregate State, Business Invariants, Lifecycle, Ownership rules and Implementation Constraints. |
-| 1.2.0 | 2026-07-14 | Aligned with RFC-001. Clarified Financial Truth Model, introduced Applied Discounts and Payment Allocations as owned financial facts, and defined Outstanding Amount as a derived Aggregate state. |
-| 1.3.0 | 2026-07-15 | Standardized lifecycle representation using Fee Obligation Lifecycle, explicitly documented Supporting Entities, strengthened Financial Truth wording and clarified that Outstanding Amount is a derived Aggregate state reconstructed from preserved financial facts. |
-| 1.4.0 | 2026-07-17 | Aligned with TECH-STD-001 v1.2.0. Adopted the standardized Aggregate Technical Specification structure, introduced Referenced State, Derived State, Approved Implementation Types, Supporting Types and Persistence Traceability sections, and aligned the Public API with the standardized contract format without changing approved business behaviour. |
+| 1.2.0 | 2026-07-14 | Aligned with RFC-001. Clarified Financial Truth Model, introduced Applied Discounts and Payment Allocations as owned financial facts, and defined Outstanding Amount as derived Aggregate state. |
+| 1.3.0 | 2026-07-15 | Standardized lifecycle representation, Supporting Types and Financial Truth wording. |
+| 1.4.0 | 2026-07-17 | Adopted standardized ATS structure. |
+| 1.5.0 | 2026-07-30 | Removed update() from the Aggregate contract. Established Original Obligation Lines as immutable business facts. Aligned the Aggregate with SupportingTypes.md and the refined Software Domain Model. Strengthened immutable financial fact and Financial Truth invariants. |
 
 ---
 
@@ -560,5 +597,4 @@ Future Stories MAY extend implementation while preserving this Aggregate Technic
 
 ## Approval Date
 
-2026-07-17
-```
+2026-07-30

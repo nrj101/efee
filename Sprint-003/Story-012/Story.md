@@ -1,10 +1,10 @@
-# Story-012 — Fee Obligation Financial Status
+# Story-012 — Fee Obligation Discount Application
 
 ```yaml
 ---
 story_id: STORY-012
-title: Fee Obligation Financial Status
-version: 1.1.0
+title: Fee Obligation Discount Application
+version: 2.0.0
 status: Approved
 
 owner: Product Owner
@@ -12,11 +12,12 @@ reviewer: CTO
 
 sprint: Sprint-003
 
-template: AI-TPL-002 v1.2.0
+template: AI-TPL-004 v1.0.0
 
 related_documents:
   - ProductSpecification.md
   - SoftwareArchitecture.md
+  - SoftwareDomainModel.md
   - FeeObligation.md
   - SupportingTypes.md
   - BusinessRules.md
@@ -27,25 +28,27 @@ related_documents:
 
 # Purpose
 
-Extend the approved Fee Obligation Aggregate to automatically maintain its Financial Status throughout its lifecycle.
+Extend the synchronized Fee Obligation implementation established by **Story-010** to support application of approved Discounts against outstanding Fee Obligations.
 
-The Aggregate SHALL derive and maintain a Financial Status that accurately reflects the current financial state of the Fee Obligation following approved business operations.
+The enhancement enables authorized financial concessions while preserving Financial Truth, Aggregate ownership and approved Business Invariants.
 
-Financial Status SHALL remain internally consistent with all approved Aggregate Business Invariants.
+This Story also introduces the approved **AppliedDiscount Supporting Type** into the implementation.
 
 ---
 
 # Business Capability
 
-Fee Obligation Financial Status Management.
+Fee Obligation Discount Application.
 
 ---
 
 # Scope
 
-This Story authorizes enhancement of the existing Fee Obligation Aggregate to support Financial Status management.
+This Story authorizes enhancement of the synchronized Fee Obligation Aggregate established by Story-010 to support Discount Application.
 
-The enhancement includes only behaviour directly required to determine, maintain and transition Financial Status as approved by the Business Rules.
+The enhancement includes only behaviour directly required to apply approved Discounts to an existing Fee Obligation.
+
+This Story assumes successful completion of Story-010.
 
 ---
 
@@ -53,11 +56,11 @@ The enhancement includes only behaviour directly required to determine, maintain
 
 This Story authorizes implementation of:
 
-- Financial Status determination within the Fee Obligation Aggregate;
-- lifecycle state transitions required by Financial Status;
-- business validation supporting Financial Status changes;
-- updates to Aggregate lifecycle state resulting from approved financial operations; and
-- unit tests validating Financial Status behaviour.
+- Discount Application behaviour within the Fee Obligation Aggregate;
+- implementation of the AppliedDiscount Supporting Type;
+- business validation required before applying a Discount;
+- updates to Aggregate financial state resulting from Discount Application; and
+- unit tests validating Discount Application behaviour.
 
 ---
 
@@ -65,9 +68,13 @@ This Story authorizes implementation of:
 
 The Developer SHALL implement only the behaviour required by this Story.
 
+The synchronized production implementation established by Story-010 SHALL be treated as the engineering baseline.
+
 Previously approved behaviour SHALL be preserved unless explicitly modified by this Story.
 
 Only artifacts explicitly authorized by the approved Implementation Contract MAY be modified.
+
+Supporting Types introduced by this Story SHALL conform to **SupportingTypes.md**.
 
 ---
 
@@ -75,7 +82,7 @@ Only artifacts explicitly authorized by the approved Implementation Contract MAY
 
 The following artifacts provide the complete engineering context required to implement this Story.
 
-## Source
+## Existing Production Source
 
 ```text
 source/
@@ -84,7 +91,7 @@ source/
     FeeObligationLifecycle.java
 ```
 
-## Tests
+## Existing Production Tests
 
 ```text
 tests/
@@ -93,13 +100,14 @@ tests/
     FeeObligationLifecycleTest.java
 ```
 
-## Specifications
+## Engineering Specifications
 
 ```text
+SoftwareArchitecture.md
+SoftwareDomainModel.md
 FeeObligation.md
 SupportingTypes.md
 BusinessRules.md
-SoftwareArchitecture.md
 ```
 
 Artifacts included within the Context Scope MAY be used to understand the Aggregate but SHALL NOT be modified unless explicitly included within the approved Implementation Contract.
@@ -120,14 +128,16 @@ Artifacts not explicitly listed SHALL NOT be created or modified unless required
 
 ```text
 /Sprint-003/Story-012/source/FeeObligation.java
-/Sprint-003/Story-012/source/FeeObligationLifecycle.java
+
+/Sprint-003/Story-012/source/AppliedDiscount.java
 ```
 
 ### Tests
 
 ```text
 /Sprint-003/Story-012/tests/FeeObligationTest.java
-/Sprint-003/Story-012/tests/FeeObligationLifecycleTest.java
+
+/Sprint-003/Story-012/tests/AppliedDiscountTest.java
 ```
 
 ### Documentation
@@ -136,6 +146,8 @@ Artifacts not explicitly listed SHALL NOT be created or modified unless required
 /Sprint-003/Story-012/README.md
 ```
 
+No additional implementation artifacts are approved.
+
 ---
 
 ## Output Locations
@@ -143,9 +155,9 @@ Artifacts not explicitly listed SHALL NOT be created or modified unless required
 | Artifact | Output Location |
 |----------|-----------------|
 | FeeObligation.java | /Sprint-003/Story-012/source/FeeObligation.java |
-| FeeObligationLifecycle.java | /Sprint-003/Story-012/source/FeeObligationLifecycle.java |
+| AppliedDiscount.java | /Sprint-003/Story-012/source/AppliedDiscount.java |
 | FeeObligationTest.java | /Sprint-003/Story-012/tests/FeeObligationTest.java |
-| FeeObligationLifecycleTest.java | /Sprint-003/Story-012/tests/FeeObligationLifecycleTest.java |
+| AppliedDiscountTest.java | /Sprint-003/Story-012/tests/AppliedDiscountTest.java |
 | README.md | /Sprint-003/Story-012/README.md |
 
 ---
@@ -156,11 +168,16 @@ Implementation depends upon the approved:
 
 - Product Specification;
 - Software Architecture;
-- Fee Obligation Technical Specification;
+- Software Domain Model;
+- Fee Obligation Aggregate Technical Specification;
 - SupportingTypes.md; and
 - Business Rules.
 
-Implementation SHALL NOT depend upon implementation details of previous Stories.
+SupportingTypes.md is the authoritative implementation contract for Supporting Types introduced by this Story.
+
+Implementation SHALL begin from the synchronized production implementation established by Story-010.
+
+Implementation SHALL NOT depend upon previous Story Package implementations.
 
 ---
 
@@ -168,13 +185,15 @@ Implementation SHALL NOT depend upon implementation details of previous Stories.
 
 The Fee Obligation Aggregate SHALL:
 
-- determine the correct Financial Status for every approved financial state;
-- automatically update Financial Status following approved business operations;
-- preserve consistency between Outstanding Amount and Financial Status;
-- perform approved lifecycle transitions when Financial Status changes;
-- prevent invalid lifecycle transitions;
-- preserve Aggregate ownership and Business Invariants; and
-- remain internally consistent following every approved financial operation.
+- accept valid Discounts;
+- validate Discount values before applying them;
+- reduce Outstanding Amount correctly;
+- prevent Outstanding Amount from becoming negative;
+- preserve historical financial facts;
+- preserve Aggregate Business Invariants;
+- reject invalid Discounts;
+- implement AppliedDiscount in accordance with SupportingTypes.md; and
+- remain internally consistent after every successful Discount Application.
 
 ---
 
@@ -182,8 +201,7 @@ The Fee Obligation Aggregate SHALL:
 
 This Story SHALL NOT implement:
 
-- Payment Allocation behaviour;
-- Discount Application behaviour;
+- Payment Allocation;
 - Receipt generation;
 - Application Service orchestration;
 - persistence;
@@ -198,13 +216,20 @@ This Story SHALL NOT implement:
 
 Implementation SHOULD:
 
-- begin with the approved production implementation contained within the Context Scope;
+- begin with the synchronized production implementation established by Story-010;
 - evolve the existing Aggregate rather than recreate it;
-- centralize Financial Status determination to avoid duplicated lifecycle logic;
-- preserve existing Aggregate responsibilities;
 - preserve existing implementation structure wherever practical;
-- keep lifecycle transitions internally consistent with approved Business Rules; and
+- implement AppliedDiscount as an independent Supporting Type;
+- derive the Supporting Type implementation directly from SupportingTypes.md;
+- use the complete Aggregate context before introducing implementation changes; and
 - keep implementation changes localized to the smallest practical portion of the Aggregate.
+
+Implementation SHALL NOT:
+
+- invent additional Supporting Type responsibilities;
+- invent additional Supporting Type state;
+- invent additional Supporting Type behaviour; or
+- introduce undocumented Aggregate behaviour.
 
 ---
 
@@ -212,13 +237,17 @@ Implementation SHOULD:
 
 Before marking the Story complete, verify:
 
-- Financial Status behaviour has been implemented;
-- lifecycle transitions are correct;
-- Aggregate financial consistency has been preserved;
+- synchronized production implementation has been preserved;
+- Discount Application behaviour has been implemented;
+- AppliedDiscount Supporting Type has been implemented;
+- Outstanding Amount is updated correctly;
+- historical financial facts remain preserved;
+- Business Invariants have been been preserved;
+- Supporting Type conforms to SupportingTypes.md;
 - previously approved behaviour remains unchanged;
 - only approved artifacts have been modified;
 - existing tests continue to pass;
-- new tests validate the approved Financial Status behaviour; and
+- new tests validate the approved enhancement; and
 - README.md accurately documents the completed implementation.
 
 ---
@@ -228,4 +257,5 @@ Before marking the Story complete, verify:
 | Version | Date | Description |
 |----------|------|-------------|
 | 1.0.0 | Initial Story definition. |
-| 1.1.0 | Introduced the standardized Implementation Contract, authorized README.md as a mandatory implementation deliverable, clarified dependency rules, and aligned with AI-TPL-002 v1.2.0. |
+| 1.1.0 | Introduced standardized Implementation Contract and aligned with AI-TPL-002. |
+| 2.0.0 | Aligned with the finalized Aggregate Enhancement Story framework, adopted AI-TPL-004, authorized AppliedDiscount as an independent Supporting Type, established Story-010 as the synchronized implementation baseline, incorporated the Software Domain Model as authoritative engineering context, and aligned Supporting Type implementation with the finalized Sprint-003 engineering rules. |
