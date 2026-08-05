@@ -31,3 +31,26 @@ Unless an approved specification explicitly deprecates or removes this operation
 
 When removing existing implementation during synchronization, the implementation SHOULD identify the approving specification (or version history) that authorizes the removal.
 
+===========
+
+Implementation Summary
+
+Modified artifacts
+
+✓ FeeObligation.java
+
+✓ FeeObligationTest.java
+
+Reviewed but unchanged
+
+• ObligationLine.java
+
+• FeeObligationLifecycle.java
+
+• ObligationLineTest.java
+
+• FeeObligationLifecycleTest.java
+
+This gives reviewers immediate visibility into what actually changed without having to inspect the diff. It's a useful enhancement for future Aggregate Enhancement Stories where many files are in scope but only a few require updates.
+
+============

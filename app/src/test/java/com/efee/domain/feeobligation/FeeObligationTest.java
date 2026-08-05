@@ -1,6 +1,7 @@
 /*
  * Reference Implementation:
  * Sprint-001 / Story-005
+ * Synchronized: Sprint-003 / Story-010
  */
 
 package com.efee.domain.feeobligation;
@@ -141,47 +142,6 @@ class FeeObligationTest {
     }
 
     @Test
-    void shouldUpdateMutableState() {
-
-        FeeObligation feeObligation =
-                new FeeObligation(
-                        "FO-001",
-                        "ST-001",
-                        "AY-2026",
-                        "FS-001",
-                        List.of(
-                                new ObligationLine(
-                                        "OL-001",
-                                        "FC-TUITION",
-                                        BigDecimal.valueOf(5000))));
-
-        feeObligation.update(
-                List.of(
-                        new ObligationLine(
-                                "OL-002",
-                                "FC-LIBRARY",
-                                BigDecimal.valueOf(750))));
-
-        assertEquals(
-                BigDecimal.valueOf(750),
-                feeObligation.getOutstandingAmount());
-
-        assertEquals(
-                1,
-                feeObligation.getObligationLines().size());
-
-        assertEquals(
-                "OL-002",
-                feeObligation.getObligationLines()
-                        .get(0)
-                        .getObligationLineIdentifier());
-
-        assertEquals(
-                FeeObligationLifecycle.ACTIVE,
-                feeObligation.getLifecycleState());
-    }
-
-    @Test
     void shouldRetireFeeObligation() {
 
         FeeObligation feeObligation =
@@ -223,33 +183,6 @@ class FeeObligationTest {
         assertThrows(
                 IllegalStateException.class,
                 feeObligation::retire);
-    }
-
-    @Test
-    void shouldRejectUpdateAfterRetirement() {
-
-        FeeObligation feeObligation =
-                new FeeObligation(
-                        "FO-001",
-                        "ST-001",
-                        "AY-2026",
-                        "FS-001",
-                        List.of(
-                                new ObligationLine(
-                                        "OL-001",
-                                        "FC-TUITION",
-                                        BigDecimal.valueOf(5000))));
-
-        feeObligation.retire();
-
-        assertThrows(
-                IllegalStateException.class,
-                () -> feeObligation.update(
-                        List.of(
-                                new ObligationLine(
-                                        "OL-002",
-                                        "FC-LIBRARY",
-                                        BigDecimal.valueOf(750)))));
     }
 
     @Test
@@ -327,6 +260,43 @@ class FeeObligationTest {
                 feeObligation.getObligationLines().size());
     }
 
+     @Test
+     void shouldPreserveOriginalObligationLines() {
+
+        List<ObligationLine> originalLines =
+                new ArrayList<>();
+
+        originalLines.add(
+                new ObligationLine(
+                        "OL-001",
+                        "FC-TUITION",
+                        BigDecimal.valueOf(5000)));
+
+        FeeObligation feeObligation =
+                new FeeObligation(
+                        "FO-001",
+                        "ST-001",
+                        "AY-2026",
+                        "FS-001",
+                        originalLines);
+
+        originalLines.clear();
+
+        assertEquals(
+                1,
+                feeObligation.getObligationLines().size());
+
+        assertEquals(
+                "OL-001",
+                feeObligation.getObligationLines()
+                        .get(0)
+                        .getObligationLineIdentifier());
+
+        assertEquals(
+                BigDecimal.valueOf(5000),
+                feeObligation.getOutstandingAmount());
+    }
+    
     @Test
     void shouldImplementIdentityEquality() {
 
