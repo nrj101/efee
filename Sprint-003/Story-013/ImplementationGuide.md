@@ -14,10 +14,9 @@ Extend the existing **PaymentService** introduced in Sprint-002 with the capabil
 
 The implementation SHALL:
 
-- retrieve the required Aggregates;
+- operate on the participating Aggregate instances supplied by the calling boundary;
 - validate application-level workflow preconditions;
-- delegate Payment Allocation to the Fee Obligation Aggregate through its approved public API;
-- coordinate persistence; and
+- delegate Payment Allocation to the Fee Obligation Aggregate through its approved public API; and
 - return the application result.
 
 The implementation SHALL NOT introduce business rules.
@@ -31,10 +30,9 @@ The implementation SHALL NOT introduce business rules.
 The Application Service is responsible for:
 
 - coordinating the business workflow;
-- loading required Aggregates;
+- operating on Aggregate instances supplied by the calling boundary;
 - validating workflow preconditions;
 - invoking Aggregate operations;
-- coordinating persistence;
 - preserving transaction boundaries; and
 - returning the application result.
 - coordinating operations that preserve Aggregate lifecycle consistency
@@ -106,10 +104,13 @@ The Application Service coordinates repository interaction only.
 
 Typical workflow:
 
-- retrieve Payment;
-- retrieve Fee Obligation;
-- invoke Aggregate operation;
-- persist updated Fee Obligation.
+- receive the participating Aggregate instances from the calling boundary;
+- verify workflow preconditions;
+- construct the PaymentAllocation supporting value required for delegation;
+- invoke the approved FeeObligation.allocatePayment(...) operation;
+- return the application result.
+
+Repository retrieval and persistence coordination remain conceptual responsibilities of the Application Service architecture and SHALL be introduced only after repository infrastructure becomes part of the synchronized production implementation.
 
 Repository implementations remain outside the scope of this Story.
 
@@ -125,17 +126,17 @@ Typical interaction:
 PaymentService
 
     │
-
-    ├── Load Payment
-
+    |
+    ├── Receive Payment
+    |
     ├── Verify Payment
-
-    ├── Load Fee Obligation
-
+    |
+    ├── Receive Fee Obligation
+    |
+    ├── Create PaymentAllocation
+    |
     ├── FeeObligation.allocatePayment(...)
-
-    ├── Save Fee Obligation
-
+    |
     └── Return Result
 ```
 
@@ -172,12 +173,14 @@ The Payment Aggregate SHALL validate only Payment-related lifecycle rules.
 
 # Transaction Boundary
 
-The complete workflow SHALL execute within a single Application Service transaction.
+The complete workflow is intended to execute within a single Application Service transaction once transaction infrastructure becomes available.
+
+Persistence coordination and transaction management become part of this workflow once infrastructure is introduced.
 
 Approved sequence:
 
 ```text
-Load Payment
+Receive Payment
 
 ↓
 
@@ -185,7 +188,11 @@ Verify Payment
 
 ↓
 
-Load Fee Obligation
+Receive Fee Obligation
+
+↓
+
+Create PaymentAllocation
 
 ↓
 
@@ -193,16 +200,13 @@ Delegate Payment Allocation
 
 ↓
 
-Persist Fee Obligation
-
-↓
-
-Commit Transaction
+Return Result
 ```
 
 The Application Service owns the transaction.
 
 The participating Aggregates own the business behaviour.
+
 
 ---
 
@@ -210,10 +214,9 @@ The participating Aggregates own the business behaviour.
 
 The Application Service SHALL terminate the workflow when:
 
-- Payment cannot be found;
-- Payment is not eligible for allocation;
-- Fee Obligation cannot be found; or
-- the Fee Obligation rejects the requested Payment Allocation.
+- the Payment Aggregate reference is absent;
+- the Payment is not eligible;
+- the Fee Obligation Aggregate reference is absent;
 
 Business validation errors SHALL originate from the participating Aggregates.
 
@@ -225,20 +228,19 @@ Unit tests SHOULD validate orchestration behaviour only.
 
 Typical success scenario:
 
-- Payment retrieved;
+- Payment supplied;
 - Payment eligible;
-- Fee Obligation retrieved;
+- Fee Obligation supplied;
 - Payment Allocation delegated;
-- Fee Obligation persisted;
 - successful result returned.
 
 Typical failure scenarios:
 
-- Payment not found;
+- Payment reference absent;
 - Payment not eligible;
-- Fee Obligation not found;
+- Fee Obligation reference absent;
 - Aggregate rejects Payment Allocation;
-- persistence failure.
+
 
 Aggregate business behaviour SHALL remain covered by Aggregate-specific tests.
 
@@ -246,9 +248,14 @@ Aggregate business behaviour SHALL remain covered by Aggregate-specific tests.
 
 # Implementation Constraints
 
+The Application Service SHALL NOT own Payment Allocation business rules.
+
+The Application Service MAY assemble a PaymentAllocation supporting value for immediate delegation to the FeeObligation Aggregate.
+
+Ownership, validation, lifecycle consistency and financial behaviour remain exclusively inside the FeeObligation Aggregate.
+
 Implementation SHALL NOT:
 
-- create Payment Allocations;
 - modify Outstanding Amount;
 - modify Aggregate internal state directly;
 - bypass Aggregate public operations;

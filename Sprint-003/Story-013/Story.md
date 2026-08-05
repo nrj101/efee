@@ -61,7 +61,7 @@ This Story assumes successful completion of Story-010 and Story-011.
 This Story authorizes implementation of:
 
 - Application Service orchestration;
-- Aggregate retrieval;
+- Aggregate coordination;
 - workflow precondition validation;
 - invocation of approved Aggregate operations;
 - persistence coordination;
@@ -81,6 +81,8 @@ The synchronized production implementation SHALL be treated as the engineering b
 Previously approved Aggregate behaviour SHALL be preserved.
 
 Business rules SHALL remain owned exclusively by the participating Aggregates.
+
+Where supporting infrastructure (such as repositories or transaction management) has not yet been introduced into the synchronized production implementation, the Application Service SHALL preserve the existing architecture and SHALL NOT introduce speculative infrastructure to satisfy conceptual workflow descriptions.
 
 Only artifacts explicitly authorized by the approved Implementation Contract MAY be modified.
 
@@ -142,8 +144,6 @@ Only the following artifacts MAY be modified.
 ### Documentation
 
 ```text
-/Sprint-003/Story-013/ImplementationGuide.md
-
 /Sprint-003/Story-013/README.md
 ```
 
@@ -157,7 +157,6 @@ No additional implementation artifacts are approved.
 |----------|-----------------|
 | PaymentService.java | /Sprint-003/Story-013/source/PaymentService.java |
 | PaymentServiceTest.java | /Sprint-003/Story-013/tests/PaymentServiceTest.java |
-| ImplementationGuide.md | /Sprint-003/Story-013/ImplementationGuide.md |
 | README.md | /Sprint-003/Story-013/README.md |
 
 ---
@@ -188,7 +187,6 @@ Before execution:
 - Payment Aggregate exists.
 - Fee Obligation Aggregate exists.
 - PaymentService exists.
-- Repository interfaces exist.
 - Aggregate contracts are approved.
 - Payment Allocation behaviour already exists inside the Fee Obligation Aggregate.
 
@@ -198,15 +196,15 @@ Before execution:
 
 The PaymentService SHALL:
 
-1. retrieve the Payment;
-2. verify Payment exists;
-3. verify Payment is eligible for allocation;
-4. retrieve the Fee Obligation;
-5. verify Fee Obligation exists;
+1. operate on the participating Aggregate instances supplied by the calling boundary;
+2. verify the Payment Aggregate reference exists;
+3. verify the Payment is eligible for allocation;
+4. verify the Fee Obligation Aggregate reference exists;
+5. assemble the Payment Allocation value required for delegation;
 6. invoke FeeObligation.allocatePayment(...);
-7. coordinate persistence;
+7. coordinate persistence when persistence infrastructure becomes available;
 8. preserve Aggregate ownership boundaries;
-9. preserve transaction boundaries; and
+9. preserve transaction boundaries when transaction infrastructure becomes available; and
 10. return the application result.
 
 Business rules SHALL remain inside the participating Aggregates.
@@ -270,8 +268,7 @@ The Story is complete when:
 - Aggregate ownership remains preserved;
 - repository interaction remains orchestration only;
 - only approved artifacts have been modified;
-- README.md accurately documents the implementation;
-- ImplementationGuide.md reflects the implemented design; and
+- README.md accurately documents the implementation; and
 - all new tests pass.
 
 ---
