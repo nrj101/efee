@@ -2,7 +2,8 @@
  * Reference Implementation:
  * Sprint-001 / Story-005
  * Synchronized: Sprint-003 / Story-010
- * Extended: Sprint-003 / Story-011
+ * Extended: Sprint-003 / Story-011 
+ * Extended: Sprint-003 / Story-012 
  */
 
 package com.efee.domain.feeobligation;
@@ -60,6 +61,10 @@ class FeeObligationTest {
         assertEquals(
                 0,
                 feeObligation.getPaymentAllocations().size());
+
+        assertEquals(
+                0,
+                feeObligation.getAppliedDiscounts().size());
 
         assertEquals(
                 FeeObligationLifecycle.ACTIVE,
@@ -421,7 +426,7 @@ class FeeObligationTest {
         assertEquals(
                 BigDecimal.valueOf(3500),
                 feeObligation.getOutstandingAmount());
-        
+
         assertEquals(
                 FeeObligationLifecycle.ACTIVE,
                 feeObligation.getLifecycleState());
@@ -557,10 +562,7 @@ class FeeObligationTest {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> feeObligation.allocatePayment(paymentAllocation));
-
-
     }
-
 
     @Test
     void shouldRejectAllocationToNonExistentObligationLine() {
@@ -668,6 +670,397 @@ class FeeObligationTest {
                                 BigDecimal.valueOf(500),
                                 Instant.now(),
                                 "Direct modification")));
+    }
+
+    @Test
+    void shouldApplyDiscountSuccessfully() {
+
+        FeeObligation feeObligation =
+                new FeeObligation(
+                        "FO-001",
+                        "ST-001",
+                        "AY-2026",
+                        "FS-001",
+                        List.of(
+                                new ObligationLine(
+                                        "OL-001",
+                                        "FC-TUITION",
+                                        BigDecimal.valueOf(5000))));
+
+        AppliedDiscount discount =
+                new AppliedDiscount(
+                        "DISC-100",
+                        "OL-001",
+                        BigDecimal.valueOf(1500),
+                        Instant.now(),
+                        "Merit Concession");
+
+        feeObligation.applyDiscount(discount);
+
+        assertEquals(
+                BigDecimal.valueOf(3500),
+                feeObligation.getOutstandingAmount());
+
+        assertEquals(
+                FeeObligationLifecycle.ACTIVE,
+                feeObligation.getLifecycleState());
+
+        assertEquals(
+                1,
+                feeObligation.getAppliedDiscounts().size());
+
+        assertEquals(
+                discount,
+                feeObligation.getAppliedDiscounts().get(0));
+    }
+
+    @Test
+    void shouldAccumulateMultipleAppliedDiscounts() {
+
+        FeeObligation feeObligation =
+                new FeeObligation(
+                        "FO-001",
+                        "ST-001",
+                        "AY-2026",
+                        "FS-001",
+                        List.of(
+                                new ObligationLine(
+                                        "OL-001",
+                                        "FC-TUITION",
+                                        BigDecimal.valueOf(5000))));
+
+        feeObligation.applyDiscount(
+                new AppliedDiscount(
+                        "DISC-100",
+                        "OL-001",
+                        BigDecimal.valueOf(1500),
+                        Instant.now(),
+                        "First Concession"));
+
+        feeObligation.applyDiscount(
+                new AppliedDiscount(
+                        "DISC-101",
+                        "OL-001",
+                        BigDecimal.valueOf(2000),
+                        Instant.now(),
+                        "Second Concession"));
+
+        assertEquals(
+                BigDecimal.valueOf(1500),
+                feeObligation.getOutstandingAmount());
+
+        assertEquals(
+                2,
+                feeObligation.getAppliedDiscounts().size());
+    }
+
+    @Test
+    void shouldReduceOutstandingAmountToZeroViaDiscount() {
+
+        FeeObligation feeObligation =
+                new FeeObligation(
+                        "FO-001",
+                        "ST-001",
+                        "AY-2026",
+                        "FS-001",
+                        List.of(
+                                new ObligationLine(
+                                        "OL-001",
+                                        "FC-TUITION",
+                                        BigDecimal.valueOf(5000))));
+
+        feeObligation.applyDiscount(
+                new AppliedDiscount(
+                        "DISC-100",
+                        "OL-001",
+                        BigDecimal.valueOf(5000),
+                        Instant.now(),
+                        "100% Scholarship"));
+
+        assertEquals(
+                BigDecimal.ZERO,
+                feeObligation.getOutstandingAmount());
+    }
+
+    @Test
+    void shouldRejectDiscountExceedingLineAmount() {
+
+        FeeObligation feeObligation =
+                new FeeObligation(
+                        "FO-001",
+                        "ST-001",
+                        "AY-2026",
+                        "FS-001",
+                        List.of(
+                                new ObligationLine(
+                                        "OL-001",
+                                        "FC-TUITION",
+                                        BigDecimal.valueOf(5000))));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> feeObligation.applyDiscount(
+                        new AppliedDiscount(
+                                "DISC-100",
+                                "OL-001",
+                                BigDecimal.valueOf(5001),
+                                Instant.now(),
+                                "Over allocation")));
+    }
+
+    @Test
+    void shouldRejectDuplicateAppliedDiscount() {
+
+        FeeObligation feeObligation =
+                new FeeObligation(
+                        "FO-001",
+                        "ST-001",
+                        "AY-2026",
+                        "FS-001",
+                        List.of(
+                                new ObligationLine(
+                                        "OL-001",
+                                        "FC-TUITION",
+                                        BigDecimal.valueOf(5000))));
+
+        AppliedDiscount discount =
+                new AppliedDiscount(
+                        "DISC-100",
+                        "OL-001",
+                        BigDecimal.valueOf(1000),
+                        Instant.now(),
+                        "Scholarship");
+
+        feeObligation.applyDiscount(discount);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> feeObligation.applyDiscount(discount));
+    }
+
+    @Test
+    void shouldRejectDiscountToNonExistentObligationLine() {
+
+        FeeObligation feeObligation =
+                new FeeObligation(
+                        "FO-001",
+                        "ST-001",
+                        "AY-2026",
+                        "FS-001",
+                        List.of(
+                                new ObligationLine(
+                                        "OL-001",
+                                        "FC-TUITION",
+                                        BigDecimal.valueOf(5000))));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> feeObligation.applyDiscount(
+                        new AppliedDiscount(
+                                "DISC-100",
+                                "OL-999",
+                                BigDecimal.valueOf(1000),
+                                Instant.now(),
+                                "Non existent")));
+    }
+
+    @Test
+    void shouldRejectDiscountApplicationWhenRetired() {
+
+        FeeObligation feeObligation =
+                new FeeObligation(
+                        "FO-001",
+                        "ST-001",
+                        "AY-2026",
+                        "FS-001",
+                        List.of(
+                                new ObligationLine(
+                                        "OL-001",
+                                        "FC-TUITION",
+                                        BigDecimal.valueOf(5000))));
+
+        feeObligation.retire();
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> feeObligation.applyDiscount(
+                        new AppliedDiscount(
+                                "DISC-100",
+                                "OL-001",
+                                BigDecimal.valueOf(1000),
+                                Instant.now(),
+                                "Concession on retired")));
+    }
+
+    @Test
+    void shouldRejectNullAppliedDiscount() {
+
+        FeeObligation feeObligation =
+                new FeeObligation(
+                        "FO-001",
+                        "ST-001",
+                        "AY-2026",
+                        "FS-001",
+                        List.of(
+                                new ObligationLine(
+                                        "OL-001",
+                                        "FC-TUITION",
+                                        BigDecimal.valueOf(5000))));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> feeObligation.applyDiscount(null));
+    }
+
+    @Test
+    void shouldExposeImmutableAppliedDiscounts() {
+
+        FeeObligation feeObligation =
+                new FeeObligation(
+                        "FO-001",
+                        "ST-001",
+                        "AY-2026",
+                        "FS-001",
+                        List.of(
+                                new ObligationLine(
+                                        "OL-001",
+                                        "FC-TUITION",
+                                        BigDecimal.valueOf(5000))));
+
+        feeObligation.applyDiscount(
+                new AppliedDiscount(
+                        "DISC-100",
+                        "OL-001",
+                        BigDecimal.valueOf(1000),
+                        Instant.now(),
+                        "Alloc"));
+
+        assertThrows(
+                UnsupportedOperationException.class,
+                () -> feeObligation.getAppliedDiscounts().add(
+                        new AppliedDiscount(
+                                "DISC-101",
+                                "OL-001",
+                                BigDecimal.valueOf(500),
+                                Instant.now(),
+                                "Direct modification")));
+    }
+
+    @Test
+    void shouldCoexistPaymentAllocationsAndAppliedDiscounts() {
+
+        FeeObligation feeObligation =
+                new FeeObligation(
+                        "FO-001",
+                        "ST-001",
+                        "AY-2026",
+                        "FS-001",
+                        List.of(
+                                new ObligationLine(
+                                        "OL-001",
+                                        "FC-TUITION",
+                                        BigDecimal.valueOf(5000))));
+
+        feeObligation.applyDiscount(
+                new AppliedDiscount(
+                        "DISC-100",
+                        "OL-001",
+                        BigDecimal.valueOf(1500),
+                        Instant.now(),
+                        "Scholarship"));
+
+        feeObligation.allocatePayment(
+                new PaymentAllocation(
+                        "PAY-100",
+                        "OL-001",
+                        BigDecimal.valueOf(2000),
+                        Instant.now(),
+                        "Payment"));
+
+        assertEquals(
+                BigDecimal.valueOf(1500),
+                feeObligation.getOutstandingAmount());
+
+        assertEquals(1, feeObligation.getAppliedDiscounts().size());
+        assertEquals(1, feeObligation.getPaymentAllocations().size());
+    }
+
+    @Test
+    void shouldAllowDiscountAfterPaymentAllocation() {
+
+        FeeObligation feeObligation =
+                new FeeObligation(
+                        "FO-001",
+                        "ST-001",
+                        "AY-2026",
+                        "FS-001",
+                        List.of(
+                                new ObligationLine(
+                                        "OL-001",
+                                        "FC-TUITION",
+                                        BigDecimal.valueOf(5000))));
+
+        feeObligation.allocatePayment(
+                new PaymentAllocation(
+                        "PAY-100",
+                        "OL-001",
+                        BigDecimal.valueOf(2000),
+                        Instant.now(),
+                        "Payment"));
+
+        feeObligation.applyDiscount(
+                new AppliedDiscount(
+                        "DISC-100",
+                        "OL-001",
+                        BigDecimal.valueOf(1000),
+                        Instant.now(),
+                        "Scholarship"));
+
+        assertEquals(
+                BigDecimal.valueOf(2000),
+                feeObligation.getOutstandingAmount());
+
+        assertEquals(
+                1,
+                feeObligation.getPaymentAllocations().size());
+
+        assertEquals(
+                1,
+                feeObligation.getAppliedDiscounts().size());
+    }
+
+    @Test
+    void shouldRejectAllocationExceedingRemainingOutstandingAfterDiscount() {
+
+        FeeObligation feeObligation =
+                new FeeObligation(
+                        "FO-001",
+                        "ST-001",
+                        "AY-2026",
+                        "FS-001",
+                        List.of(
+                                new ObligationLine(
+                                        "OL-001",
+                                        "FC-TUITION",
+                                        BigDecimal.valueOf(5000))));
+
+        feeObligation.applyDiscount(
+                new AppliedDiscount(
+                        "DISC-100",
+                        "OL-001",
+                        BigDecimal.valueOf(4000),
+                        Instant.now(),
+                        "Scholarship"));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> feeObligation.allocatePayment(
+                        new PaymentAllocation(
+                                "PAY-100",
+                                "OL-001",
+                                BigDecimal.valueOf(1001),
+                                Instant.now(),
+                                "Exceeds remaining line amount")));
     }
 
 }

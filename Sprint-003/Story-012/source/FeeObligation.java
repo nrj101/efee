@@ -1,6 +1,9 @@
 /*
  * Reference Implementation:
  * Sprint-001 / Story-005
+ * Synchronized: Sprint-003 / Story-010
+ * Extended: Sprint-003 / Story-011 
+ * Extended: Sprint-003 / Story-012 
  */
 
 package com.efee.domain.feeobligation;
@@ -24,12 +27,14 @@ public class FeeObligation {
     private final String feeStructureIdentifier;
 
     private final List<ObligationLine> obligationLines;
+    private final List<PaymentAllocation> paymentAllocations;
+    private final List<AppliedDiscount> appliedDiscounts;
 
     /**
      * Derived Aggregate state.
      *
-     * This value is always derived from the Aggregate's owned
-     * financial facts (Obligation Lines).
+     * This value is derived from the Aggregate's owned financial facts
+     * (Obligation Lines) minus payment allocations and applied discounts.
      */
     private BigDecimal outstandingAmount;
 
@@ -66,22 +71,43 @@ public class FeeObligation {
         this.feeStructureIdentifier = feeStructureIdentifier;
 
         this.obligationLines = new ArrayList<>(obligationLines);
+        this.paymentAllocations = new ArrayList<>();
+        this.appliedDiscounts = new ArrayList<>();
 
         this.outstandingAmount = calculateOutstandingAmount();
 
         this.lifecycleState = FeeObligationLifecycle.ACTIVE;
     }
 
-    public void update(
-            List<ObligationLine> obligationLines) {
+    public void allocatePayment(PaymentAllocation paymentAllocation) {
 
         ensureActive();
 
-        validateObligationLines(obligationLines);
+        if (paymentAllocation == null) {
 
-        this.obligationLines.clear();
-        this.obligationLines.addAll(new ArrayList<>(obligationLines));
+            throw new IllegalArgumentException(
+                    "Payment Allocation cannot be null.");
+        }
 
+        validateNewPaymentAllocation(paymentAllocation);
+
+        this.paymentAllocations.add(paymentAllocation);
+        this.outstandingAmount = calculateOutstandingAmount();
+    }
+
+    public void applyDiscount(AppliedDiscount appliedDiscount) {
+
+        ensureActive();
+
+        if (appliedDiscount == null) {
+
+            throw new IllegalArgumentException(
+                    "Applied Discount cannot be null.");
+        }
+
+        validateNewAppliedDiscount(appliedDiscount);
+
+        this.appliedDiscounts.add(appliedDiscount);
         this.outstandingAmount = calculateOutstandingAmount();
     }
 
@@ -112,6 +138,14 @@ public class FeeObligation {
         return List.copyOf(obligationLines);
     }
 
+    public List<PaymentAllocation> getPaymentAllocations() {
+        return List.copyOf(paymentAllocations);
+    }
+
+    public List<AppliedDiscount> getAppliedDiscounts() {
+        return List.copyOf(appliedDiscounts);
+    }
+
     public BigDecimal getOutstandingAmount() {
         return outstandingAmount;
     }
@@ -122,13 +156,49 @@ public class FeeObligation {
 
     private BigDecimal calculateOutstandingAmount() {
 
-        BigDecimal total = BigDecimal.ZERO;
-
+        BigDecimal totalObligations = BigDecimal.ZERO;
         for (ObligationLine obligationLine : obligationLines) {
-            total = total.add(obligationLine.getAmount());
+            totalObligations = totalObligations.add(obligationLine.getAmount());
         }
 
-        return total;
+        BigDecimal totalAllocations = BigDecimal.ZERO;
+        for (PaymentAllocation allocation : paymentAllocations) {
+            totalAllocations = totalAllocations.add(allocation.getAllocatedAmount());
+        }
+
+        BigDecimal totalDiscounts = BigDecimal.ZERO;
+        for (AppliedDiscount discount : appliedDiscounts) {
+            totalDiscounts = totalDiscounts.add(discount.getAppliedAmount());
+        }
+
+        return totalObligations.subtract(totalAllocations).subtract(totalDiscounts);
+    }
+
+    private BigDecimal calculateLineOutstanding(String obligationLineIdentifier) {
+
+        BigDecimal lineTotal = BigDecimal.ZERO;
+        for (ObligationLine line : obligationLines) {
+            if (line.getObligationLineIdentifier().equals(obligationLineIdentifier)) {
+                lineTotal = line.getAmount();
+                break;
+            }
+        }
+
+        BigDecimal allocatedToLine = BigDecimal.ZERO;
+        for (PaymentAllocation allocation : paymentAllocations) {
+            if (allocation.getObligationLineIdentifier().equals(obligationLineIdentifier)) {
+                allocatedToLine = allocatedToLine.add(allocation.getAllocatedAmount());
+            }
+        }
+
+        BigDecimal appliedToLine = BigDecimal.ZERO;
+        for (AppliedDiscount discount : appliedDiscounts) {
+            if (discount.getObligationLineIdentifier().equals(obligationLineIdentifier)) {
+                appliedToLine = appliedToLine.add(discount.getAppliedAmount());
+            }
+        }
+
+        return lineTotal.subtract(allocatedToLine).subtract(appliedToLine);
     }
 
     private void ensureActive() {
@@ -186,6 +256,74 @@ public class FeeObligation {
         }
     }
 
+    private void validateNewPaymentAllocation(
+            PaymentAllocation paymentAllocation) {
+
+        if (paymentAllocations.contains(paymentAllocation)) {
+
+            throw new IllegalArgumentException(
+                    "Duplicate Payment Allocation.");
+        }
+
+        boolean targetLineExists = false;
+        for (ObligationLine line : obligationLines) {
+            if (line.getObligationLineIdentifier().equals(paymentAllocation.getObligationLineIdentifier())) {
+                targetLineExists = true;
+                break;
+            }
+        }
+
+        if (!targetLineExists) {
+            throw new IllegalArgumentException(
+                    "Target Obligation Line " + paymentAllocation.getObligationLineIdentifier()
+                            + " does not exist in this Fee Obligation.");
+        }
+
+        BigDecimal lineOutstanding =
+                calculateLineOutstanding(
+                        paymentAllocation.getObligationLineIdentifier());
+
+        if (paymentAllocation.getAllocatedAmount()
+                .compareTo(lineOutstanding) > 0) {
+            throw new IllegalArgumentException(
+                    "Allocated amount exceeds the outstanding amount of the target Obligation Line.");
+        }
+    }
+
+    private void validateNewAppliedDiscount(
+            AppliedDiscount appliedDiscount) {
+
+        if (appliedDiscounts.contains(appliedDiscount)) {
+
+            throw new IllegalArgumentException(
+                    "Duplicate Applied Discount.");
+        }
+
+        boolean targetLineExists = false;
+        for (ObligationLine line : obligationLines) {
+            if (line.getObligationLineIdentifier().equals(appliedDiscount.getObligationLineIdentifier())) {
+                targetLineExists = true;
+                break;
+            }
+        }
+
+        if (!targetLineExists) {
+            throw new IllegalArgumentException(
+                    "Target Obligation Line " + appliedDiscount.getObligationLineIdentifier()
+                            + " does not exist in this Fee Obligation.");
+        }
+
+        BigDecimal lineOutstanding =
+                calculateLineOutstanding(
+                        appliedDiscount.getObligationLineIdentifier());
+
+        if (appliedDiscount.getAppliedAmount()
+                .compareTo(lineOutstanding) > 0) {
+            throw new IllegalArgumentException(
+                    "Applied discount amount exceeds the outstanding amount of the target Obligation Line.");
+        }
+    }
+
     @Override
     public boolean equals(Object object) {
 
@@ -217,6 +355,8 @@ public class FeeObligation {
                 ", academicYearIdentifier='" + academicYearIdentifier + '\'' +
                 ", feeStructureIdentifier='" + feeStructureIdentifier + '\'' +
                 ", obligationLines=" + obligationLines +
+                ", paymentAllocations=" + paymentAllocations +
+                ", appliedDiscounts=" + appliedDiscounts +
                 ", outstandingAmount=" + outstandingAmount +
                 ", lifecycleState=" + lifecycleState +
                 '}';
