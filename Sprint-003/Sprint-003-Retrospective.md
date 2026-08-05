@@ -90,3 +90,8 @@ Story Packages do not produce ImplementationGuide.md. Implementation Guides are 
 
 =======
 
+Replace the console menu with a richer CLI framework (e.g., Picocli) if the number of demo scenarios grows.
+Add additional predefined scenarios (multiple payments, year-end rollover, scholarship, etc.) that reuse DemoScenarioFactory.
+Add the ability to load a DemoScenario from JSON/YAML so business users can execute custom scenarios without recompiling.
+Add colored console output (optional) when you decide to improve the presentation layer.
+

@@ -4,21 +4,22 @@
 
 Provide implementation guidance for validating the completed **Domain Functional MVP** by executing the complete fee receivables workflow using the synchronized production implementation, approved Domain Model and Application Services.
 
-This guide complements **Story-014** by describing the approved demonstration approach while preserving the Software Architecture, Aggregate ownership, Financial Truth and all documented Business Invariants.
+This guide complements **Story-014** by describing the approved demonstration architecture while preserving the Software Architecture, Aggregate ownership, Financial Truth and all documented Business Invariants.
 
 ---
 
 # Implementation Objective
 
-Implement a lightweight demonstration application that validates the completed domain engine through execution of the complete fee receivables workflow.
+Implement a lightweight console demonstration application that validates the completed Domain Functional MVP through execution of the complete fee receivables workflow.
 
 The implementation SHALL:
 
-- construct the required domain objects;
-- invoke the approved Application Services;
+- construct approved demonstration scenarios;
+- invoke approved Application Services;
 - execute the complete business workflow;
 - validate the final business state;
-- display the workflow outcome; and
+- display workflow progress and results;
+- support both deterministic and interactive execution; and
 - remain entirely framework-independent.
 
 The implementation SHALL NOT introduce new business behaviour.
@@ -29,9 +30,17 @@ The implementation SHALL NOT introduce new business behaviour.
 
 The demonstration exists to answer one question.
 
-> **Can the approved domain model execute the complete fee receivables workflow correctly without any infrastructure?**
+> **Can the approved Domain Model execute the complete fee receivables workflow correctly without any infrastructure?**
 
-Successful execution establishes that Sprint-003 has delivered the project's first **Domain Functional MVP**.
+Successful execution establishes that Sprint-003 has delivered the project's first executable **Domain Functional MVP**.
+
+The demonstration is intended for:
+
+- developer validation;
+- stakeholder demonstrations;
+- exploratory testing;
+- regression validation; and
+- future Sprint demonstration scenarios.
 
 ---
 
@@ -50,31 +59,97 @@ It SHALL NOT reimplement or replace any business behaviour.
 
 ---
 
+# Demonstration Architecture
+
+The demonstration layer exists entirely within:
+
+```text
+application.demo
+```
+
+The demonstration layer SHALL orchestrate existing business behaviour.
+
+Business behaviour SHALL remain exclusively inside:
+
+- Domain Aggregates
+- Value Objects
+- Application Services
+
+---
+
 # Architectural Responsibilities
 
 ## FunctionalMvpDemo
 
-The demonstration is responsible for:
+Responsibilities:
 
-- constructing the business scenario;
-- invoking approved Application Services;
-- displaying workflow progress;
-- displaying the final business state; and
-- validating successful workflow execution.
+- application entry point;
+- start the demonstration;
+- launch the demonstration menu;
+- terminate gracefully.
 
-The demonstration SHALL NOT implement business rules.
+---
+
+## Demo Menu
+
+Responsibilities:
+
+- present available demonstration modes;
+- collect console selections;
+- invoke the requested demonstration.
+
+The menu SHALL remain independent of business behaviour.
+
+---
+
+## DemoScenarioFactory
+
+Responsibilities:
+
+- construct complete demonstration scenarios;
+- construct deterministic scenarios;
+- construct interactive scenarios;
+- centralize demonstration data creation;
+- isolate object construction from workflow execution.
+
+The factory SHALL NOT execute business workflows.
+
+---
+
+## Demonstration Workflow
+
+Responsibilities:
+
+- execute the approved workflow;
+- invoke approved Application Services;
+- coordinate Aggregate collaboration;
+- return the resulting business state.
+
+The workflow SHALL NOT duplicate Aggregate logic.
+
+---
+
+## Console Presentation
+
+Responsibilities:
+
+- display workflow progress;
+- display business summary;
+- display execution outcome.
+
+Console formatting remains implementation-specific.
 
 ---
 
 ## Domain Objects
 
-The participating Aggregates remain responsible for:
+Aggregates remain responsible for:
 
-- enforcing Business Invariants;
-- protecting Aggregate ownership;
-- maintaining lifecycle integrity;
-- validating business operations; and
-- preserving Financial Truth.
+- Business Invariants;
+- lifecycle integrity;
+- Aggregate ownership;
+- Financial Truth;
+- business validation.
 
 The demonstration SHALL interact only through approved public APIs.
 
@@ -84,10 +159,10 @@ The demonstration SHALL interact only through approved public APIs.
 
 Application Services remain responsible for:
 
-- orchestrating business workflows;
-- coordinating Aggregate collaboration;
-- preserving transaction boundaries (conceptually); and
-- delegating business decisions to participating Aggregates.
+- business orchestration;
+- Aggregate collaboration;
+- conceptual transaction boundaries;
+- delegating business decisions to Aggregates.
 
 The demonstration SHALL NOT duplicate orchestration logic.
 
@@ -95,15 +170,19 @@ The demonstration SHALL NOT duplicate orchestration logic.
 
 # Working Source
 
-Implementation SHALL create the demonstration entry point.
+Implementation SHALL create the demonstration package.
 
 ```text
-/Sprint-003/Story-014/source/
-
-    FunctionalMvpDemo.java
+/Sprint-003/Story-014/source/application/demo/
 ```
 
-and the accompanying workflow validation test.
+The package SHALL contain:
+
+- FunctionalMvpDemo;
+- DemoScenarioFactory;
+- supporting demonstration classes as required.
+
+Implementation SHALL also provide:
 
 ```text
 /Sprint-003/Story-014/tests/
@@ -111,16 +190,45 @@ and the accompanying workflow validation test.
     FunctionalWorkflowTest.java
 ```
 
-No additional production classes are authorized unless required to preserve compilation or approved architectural consistency.
+Additional demonstration support classes are permitted provided they remain localized inside the approved demonstration package.
+
+---
+
+# Demonstration Modes
+
+## Default Demonstration
+
+The default demonstration SHALL:
+
+- execute immediately;
+- require no operator input;
+- use deterministic demonstration data;
+- produce deterministic output.
+
+This mode serves automated validation and regression testing.
+
+---
+
+## Interactive Demonstration
+
+The interactive demonstration SHALL:
+
+- present a console menu;
+- prompt only for business-facing values;
+- provide sensible default values;
+- automatically generate technical identifiers;
+- execute the identical workflow used by the Default Demonstration.
+
+This mode serves stakeholder demonstrations and manual exploration.
 
 ---
 
 # Demonstration Workflow
 
-The demonstration SHALL execute the following business scenario.
+Both execution modes SHALL execute the identical business workflow.
 
 ```text
-Student Registered
+Student Created
 
         │
 
@@ -156,6 +264,12 @@ Payment Recorded
 
         ▼
 
+Payment Realised
+
+        │
+
+        ▼
+
 Payment Allocated
 
         │
@@ -180,142 +294,126 @@ Receipt Corrected
 
         ▼
 
-Final Business Summary Displayed
+Business Summary Displayed
 ```
 
-Each step SHALL complete successfully before the next step begins.
+Each step SHALL complete successfully before the next begins.
 
 ---
 
 # Demonstration Sequence
 
-The demonstration SHOULD follow a clear and deterministic execution order.
+The implementation SHOULD execute:
 
 ```text
-Create Student
+Construct Demonstration Scenario
 
 ↓
 
-Create Academic Year
+Execute Business Workflow
 
 ↓
 
-Create Fee Structure
+Validate Final Business State
 
 ↓
 
-Generate Fee Obligation
+Display Business Summary
 
 ↓
 
-Apply Approved Discount
-
-↓
-
-Record Payment
-
-↓
-
-Allocate Payment
-
-↓
-
-Verify Outstanding Amount
-
-↓
-
-Issue Receipt
-
-↓
-
-Correct Receipt
-
-↓
-
-Display Final Business Summary
+Display Workflow Status
 ```
 
 The exact implementation remains flexible provided the approved workflow is preserved.
+
+---
 
 # Validation Responsibilities
 
 The demonstration SHALL verify that:
 
-- every Application Service completes successfully;
-- every Aggregate preserves its documented Business Invariants;
+- Application Services complete successfully;
+- Aggregate Business Invariants remain satisfied;
 - Outstanding Amount remains mathematically correct;
-- Aggregate lifecycle consistency;
-- Receipt correction preserves immutable audit history; and
+- Aggregate lifecycle integrity is preserved;
+- Receipt correction preserves immutable audit history;
 - no invalid lifecycle transitions occur.
 
 Business validation SHALL remain inside the participating Aggregates.
 
 ---
 
-# Expected Final Business State
+# Expected Final Business Summary
 
-At completion, the demonstration SHALL be able to display information equivalent to:
+The demonstration SHOULD display information equivalent to:
 
 ```text
 Student
+
 Academic Year
+
 Fee Structure
 
-Fee Obligation
-Original Amount
+Original Fee
+
+Applied Discount
+
+Payment
+
 Outstanding Amount
 
-Applied Discounts
-Payment Recorded
-Payment Allocations
-
-Receipt Number
 Receipt Lifecycle
+
 Correction Count
+
+Workflow Status
 ```
 
-The exact console formatting is implementation-specific.
+Console formatting remains implementation-specific.
 
 ---
 
 # Workflow Validation Test
 
-`FunctionalWorkflowTest` SHALL execute the same business scenario as the demonstration.
+FunctionalWorkflowTest SHALL validate the identical workflow executed by the demonstration.
 
 The test SHOULD verify:
 
 - workflow completes successfully;
 - expected Aggregate states exist;
 - Outstanding Amount is correct;
-- Aggregate lifecycle consistency;
-- Receipt lifecycle is correct;
-- Correction History is preserved; and
-- all documented Business Invariants remain satisfied.
+- Aggregate lifecycle integrity;
+- Receipt lifecycle;
+- immutable correction history;
+- documented Business Invariants.
 
-The workflow test SHALL validate behaviour rather than console output.
+The workflow test SHALL validate business behaviour rather than console output.
 
 ---
 
 # Console Output Guidance
 
-The demonstration SHOULD display workflow progress using simple, readable messages.
+The demonstration SHOULD display concise workflow progress.
 
 Example:
 
 ```text
 Starting Functional MVP Demonstration...
 
-✓ Student registered
+✓ Student created
 
-✓ Academic Year created
+✓ Academic Year activated
 
 ✓ Fee Structure created
 
-✓ Fee Obligation generated
+✓ Fee Obligation created
 
 ✓ Discount applied
 
 ✓ Payment recorded
+
+✓ Payment realised
 
 ✓ Payment allocated
 
@@ -326,6 +424,16 @@ Starting Functional MVP Demonstration...
 ✓ Receipt corrected
 
 ✓ Functional MVP completed successfully
+```
+
+Interactive mode SHOULD additionally provide:
+
+```text
+1. Run Default Demonstration
+
+2. Run Interactive Demonstration
+
+3. Exit
 ```
 
 Console formatting is intentionally non-prescriptive.
@@ -343,8 +451,9 @@ Implementation SHALL NOT:
 - introduce messaging;
 - introduce framework configuration;
 - introduce infrastructure concerns;
+- duplicate Aggregate logic;
 - bypass approved Application Services;
-- bypass Aggregate public APIs; or
+- bypass Aggregate public APIs;
 - introduce undocumented business behaviour.
 
 ---
@@ -357,9 +466,9 @@ This Story SHALL NOT implement:
 - production deployment;
 - web APIs;
 - security;
+- graphical user interfaces;
 - reporting;
-- user interface implementation;
-- performance optimization; or
+- performance optimization;
 - operational monitoring.
 
 The demonstration exists solely to validate the completed Domain Functional MVP.
@@ -370,14 +479,18 @@ The demonstration exists solely to validate the completed Domain Functional MVP.
 
 Implementation SHOULD:
 
-- keep the demonstration small and easy to understand;
-- execute the business workflow sequentially;
-- avoid unnecessary abstractions;
-- clearly separate orchestration from business logic;
+- separate scenario construction from workflow execution;
+- centralize demonstration data construction within DemoScenarioFactory;
+- separate console interaction from business workflow execution;
 - preserve Aggregate ownership boundaries;
 - use only approved public APIs;
-- produce deterministic output suitable for demonstrations; and
-- serve as the reference scenario for future regression testing.
+- produce deterministic output for regression validation;
+- support interactive execution for demonstrations; and
+- serve as the reference demonstration for future Sprint scenarios.
+
+The demonstration SHALL orchestrate existing behaviour only.
+
+It SHALL NOT duplicate business behaviour implemented by the Domain Model or Application Services.
 
 ---
 
@@ -386,6 +499,9 @@ Implementation SHOULD:
 Before implementation is considered complete, verify:
 
 - FunctionalMvpDemo executes successfully.
+- Default Demonstration executes successfully.
+- Interactive Demonstration executes successfully.
+- DemoScenarioFactory implemented.
 - Complete business workflow demonstrated.
 - Workflow validation test passes.
 - Outstanding Amount verified.
