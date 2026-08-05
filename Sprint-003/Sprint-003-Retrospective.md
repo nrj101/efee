@@ -54,3 +54,27 @@ Reviewed but unchanged
 This gives reviewers immediate visibility into what actually changed without having to inspect the diff. It's a useful enhancement for future Aggregate Enhancement Stories where many files are in scope but only a few require updates.
 
 ============
+
+Add to engineering constitution:
+
+## Architecture Preservation Rule
+
+The synchronized production implementation is the authoritative engineering baseline.
+
+Story implementations SHALL extend that baseline rather than redesign it.
+
+An AI implementation SHALL NOT introduce:
+
+- new architectural layers
+- repository abstractions
+- dependency injection
+- framework-specific patterns
+- infrastructure
+- factories
+- adapters
+- transaction management
+- persistence implementations
+
+unless those artifacts already exist in the synchronized production implementation or are explicitly authorized by the Story.
+
+When a Story references future architecture conceptually (for example "repository" or "transaction"), the implementation SHALL preserve the current architecture and identify any unsupported requirements rather than inventing missing infrastructure.
