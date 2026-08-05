@@ -2,6 +2,7 @@
  * Reference Implementation:
  * Sprint-001 / Story-005
  * Synchronized: Sprint-003 / Story-010
+ * Extended: Sprint-003 / Story-011
  */
 
 package com.efee.domain.feeobligation;
@@ -9,6 +10,7 @@ package com.efee.domain.feeobligation;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -54,6 +56,10 @@ class FeeObligationTest {
         assertEquals(
                 1,
                 feeObligation.getObligationLines().size());
+
+        assertEquals(
+                0,
+                feeObligation.getPaymentAllocations().size());
 
         assertEquals(
                 FeeObligationLifecycle.ACTIVE,
@@ -260,8 +266,8 @@ class FeeObligationTest {
                 feeObligation.getObligationLines().size());
     }
 
-     @Test
-     void shouldPreserveOriginalObligationLines() {
+    @Test
+    void shouldPreserveOriginalObligationLines() {
 
         List<ObligationLine> originalLines =
                 new ArrayList<>();
@@ -296,7 +302,7 @@ class FeeObligationTest {
                 BigDecimal.valueOf(5000),
                 feeObligation.getOutstandingAmount());
     }
-    
+
     @Test
     void shouldImplementIdentityEquality() {
 
@@ -385,6 +391,283 @@ class FeeObligationTest {
         assertTrue(value.contains("ST-001"));
         assertTrue(value.contains("5000"));
         assertTrue(value.contains("ACTIVE"));
+    }
+
+    @Test
+    void shouldAllocatePaymentSuccessfully() {
+
+        FeeObligation feeObligation =
+                new FeeObligation(
+                        "FO-001",
+                        "ST-001",
+                        "AY-2026",
+                        "FS-001",
+                        List.of(
+                                new ObligationLine(
+                                        "OL-001",
+                                        "FC-TUITION",
+                                        BigDecimal.valueOf(5000))));
+
+        PaymentAllocation paymentAllocation =
+                new PaymentAllocation(
+                        "PAY-100",
+                        "OL-001",
+                        BigDecimal.valueOf(1500),
+                        Instant.now(),
+                        "Tuition Payment");
+
+        feeObligation.allocatePayment(paymentAllocation);
+
+        assertEquals(
+                BigDecimal.valueOf(3500),
+                feeObligation.getOutstandingAmount());
+        
+        assertEquals(
+                FeeObligationLifecycle.ACTIVE,
+                feeObligation.getLifecycleState());
+
+        assertEquals(
+                1,
+                feeObligation.getPaymentAllocations().size());
+
+        assertEquals(
+                paymentAllocation,
+                feeObligation.getPaymentAllocations().get(0));
+    }
+
+    @Test
+    void shouldAccumulateMultiplePaymentAllocations() {
+
+        FeeObligation feeObligation =
+                new FeeObligation(
+                        "FO-001",
+                        "ST-001",
+                        "AY-2026",
+                        "FS-001",
+                        List.of(
+                                new ObligationLine(
+                                        "OL-001",
+                                        "FC-TUITION",
+                                        BigDecimal.valueOf(5000))));
+
+        feeObligation.allocatePayment(
+                new PaymentAllocation(
+                        "PAY-100",
+                        "OL-001",
+                        BigDecimal.valueOf(1500),
+                        Instant.now(),
+                        "First Alloc"));
+
+        feeObligation.allocatePayment(
+                new PaymentAllocation(
+                        "PAY-101",
+                        "OL-001",
+                        BigDecimal.valueOf(2000),
+                        Instant.now(),
+                        "Second Alloc"));
+
+        assertEquals(
+                BigDecimal.valueOf(1500),
+                feeObligation.getOutstandingAmount());
+
+        assertEquals(
+                2,
+                feeObligation.getPaymentAllocations().size());
+    }
+
+    @Test
+    void shouldReduceOutstandingAmountToZero() {
+
+        FeeObligation feeObligation =
+                new FeeObligation(
+                        "FO-001",
+                        "ST-001",
+                        "AY-2026",
+                        "FS-001",
+                        List.of(
+                                new ObligationLine(
+                                        "OL-001",
+                                        "FC-TUITION",
+                                        BigDecimal.valueOf(5000))));
+
+        feeObligation.allocatePayment(
+                new PaymentAllocation(
+                        "PAY-100",
+                        "OL-001",
+                        BigDecimal.valueOf(5000),
+                        Instant.now(),
+                        "Full payment"));
+
+        assertEquals(
+                BigDecimal.ZERO,
+                feeObligation.getOutstandingAmount());
+    }
+
+    @Test
+    void shouldRejectAllocationExceedingLineAmount() {
+
+        FeeObligation feeObligation =
+                new FeeObligation(
+                        "FO-001",
+                        "ST-001",
+                        "AY-2026",
+                        "FS-001",
+                        List.of(
+                                new ObligationLine(
+                                        "OL-001",
+                                        "FC-TUITION",
+                                        BigDecimal.valueOf(5000))));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> feeObligation.allocatePayment(
+                        new PaymentAllocation(
+                                "PAY-100",
+                                "OL-001",
+                                BigDecimal.valueOf(5001),
+                                Instant.now(),
+                                "Over allocation")));
+    }
+
+    @Test
+    void shouldRejectDuplicatePaymentAllocation() {
+
+        FeeObligation feeObligation =
+                new FeeObligation(
+                        "FO-001",
+                        "ST-001",
+                        "AY-2026",
+                        "FS-001",
+                        List.of(
+                                new ObligationLine(
+                                        "OL-001",
+                                        "FC-TUITION",
+                                        BigDecimal.valueOf(5000))));
+
+        PaymentAllocation paymentAllocation =
+                new PaymentAllocation(
+                        "PAY-100",
+                        "OL-001",
+                        BigDecimal.valueOf(1000),
+                        Instant.now(),
+                        "Tuition Payment");
+
+        feeObligation.allocatePayment(paymentAllocation);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> feeObligation.allocatePayment(paymentAllocation));
+
+
+    }
+
+
+    @Test
+    void shouldRejectAllocationToNonExistentObligationLine() {
+
+        FeeObligation feeObligation =
+                new FeeObligation(
+                        "FO-001",
+                        "ST-001",
+                        "AY-2026",
+                        "FS-001",
+                        List.of(
+                                new ObligationLine(
+                                        "OL-001",
+                                        "FC-TUITION",
+                                        BigDecimal.valueOf(5000))));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> feeObligation.allocatePayment(
+                        new PaymentAllocation(
+                                "PAY-100",
+                                "OL-999",
+                                BigDecimal.valueOf(1000),
+                                Instant.now(),
+                                "Non existent")));
+    }
+
+    @Test
+    void shouldRejectPaymentAllocationWhenRetired() {
+
+        FeeObligation feeObligation =
+                new FeeObligation(
+                        "FO-001",
+                        "ST-001",
+                        "AY-2026",
+                        "FS-001",
+                        List.of(
+                                new ObligationLine(
+                                        "OL-001",
+                                        "FC-TUITION",
+                                        BigDecimal.valueOf(5000))));
+
+        feeObligation.retire();
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> feeObligation.allocatePayment(
+                        new PaymentAllocation(
+                                "PAY-100",
+                                "OL-001",
+                                BigDecimal.valueOf(1000),
+                                Instant.now(),
+                                "Alloc on retired")));
+    }
+
+    @Test
+    void shouldRejectNullPaymentAllocation() {
+
+        FeeObligation feeObligation =
+                new FeeObligation(
+                        "FO-001",
+                        "ST-001",
+                        "AY-2026",
+                        "FS-001",
+                        List.of(
+                                new ObligationLine(
+                                        "OL-001",
+                                        "FC-TUITION",
+                                        BigDecimal.valueOf(5000))));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> feeObligation.allocatePayment(null));
+    }
+
+    @Test
+    void shouldExposeImmutablePaymentAllocations() {
+
+        FeeObligation feeObligation =
+                new FeeObligation(
+                        "FO-001",
+                        "ST-001",
+                        "AY-2026",
+                        "FS-001",
+                        List.of(
+                                new ObligationLine(
+                                        "OL-001",
+                                        "FC-TUITION",
+                                        BigDecimal.valueOf(5000))));
+
+        feeObligation.allocatePayment(
+                new PaymentAllocation(
+                        "PAY-100",
+                        "OL-001",
+                        BigDecimal.valueOf(1000),
+                        Instant.now(),
+                        "Alloc"));
+
+        assertThrows(
+                UnsupportedOperationException.class,
+                () -> feeObligation.getPaymentAllocations().add(
+                        new PaymentAllocation(
+                                "PAY-101",
+                                "OL-001",
+                                BigDecimal.valueOf(500),
+                                Instant.now(),
+                                "Direct modification")));
     }
 
 }
