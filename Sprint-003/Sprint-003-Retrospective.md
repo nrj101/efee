@@ -78,3 +78,15 @@ An AI implementation SHALL NOT introduce:
 unless those artifacts already exist in the synchronized production implementation or are explicitly authorized by the Story.
 
 When a Story references future architecture conceptually (for example "repository" or "transaction"), the implementation SHALL preserve the current architecture and identify any unsupported requirements rather than inventing missing infrastructure.
+
+
+=========
+
+Before approving a Story, perform a Specification Gap Review.
+
+===========
+
+Story Packages do not produce ImplementationGuide.md. Implementation Guides are engineering input documents used during implementation and are not Story deliverables. Story outputs document implementation decisions exclusively through README.md.
+
+=======
+

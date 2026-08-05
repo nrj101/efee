@@ -2,159 +2,333 @@
 
 ## Purpose
 
-Provide implementation guidance for extending the synchronized **Receipt Aggregate** to implement the approved Audit and Correction model defined by **RFC-004**.
+Provide implementation guidance for validating the completed **Domain Functional MVP** by executing the complete fee receivables workflow using the synchronized production implementation, approved Domain Model and Application Services.
 
-This guide complements **Story-014** by describing the approved implementation approach while preserving Aggregate ownership, immutable financial history, lifecycle integrity and complete auditability.
+This guide complements **Story-014** by describing the approved demonstration approach while preserving the Software Architecture, Aggregate ownership, Financial Truth and all documented Business Invariants.
 
 ---
 
 # Implementation Objective
 
-Extend the synchronized **Receipt Aggregate** implementation established by the Sprint-003 engineering baseline.
+Implement a lightweight demonstration application that validates the completed domain engine through execution of the complete fee receivables workflow.
 
 The implementation SHALL:
 
-- implement the approved Receipt correction behaviour;
-- preserve immutable Receipt acknowledgement information;
-- enhance the approved CorrectionHistory Supporting Type;
-- preserve append-only historical audit records;
-- maintain Aggregate lifecycle consistency; and
-- preserve all approved Business Invariants.
+- construct the required domain objects;
+- invoke the approved Application Services;
+- execute the complete business workflow;
+- validate the final business state;
+- display the workflow outcome; and
+- remain entirely framework-independent.
 
-The implementation SHALL NOT introduce new business capability.
-
----
-
-# Aggregate Responsibilities
-
-## Receipt Aggregate
-
-The Receipt Aggregate owns:
-
-- Receipt identity;
-- Payment acknowledgement;
-- Receipt lifecycle;
-- Correction History; and
-- Receipt Business Invariants.
-
-The Aggregate SHALL preserve immutable historical business facts throughout its lifecycle.
+The implementation SHALL NOT introduce new business behaviour.
 
 ---
 
-## CorrectionHistory Supporting Type
+# Demonstration Objective
 
-CorrectionHistory is owned exclusively by the Receipt Aggregate.
+The demonstration exists to answer one question.
 
-CorrectionHistory is responsible for:
+> **Can the approved domain model execute the complete fee receivables workflow correctly without any infrastructure?**
 
-- preserving every approved correction;
-- preserving historical ordering;
-- preventing removal of historical corrections; and
-- preserving complete auditability.
+Successful execution establishes that Sprint-003 has delivered the project's first **Domain Functional MVP**.
 
-CorrectionHistory SHALL conform to **SupportingTypes.md**.
+---
+
+# Engineering Baseline
+
+Implementation SHALL begin from the synchronized production implementation established by:
+
+- Story-010 — Fee Obligation Implementation Synchronization
+- Story-011 — Fee Obligation Payment Allocation
+- Story-012 — Fee Obligation Discount Application
+- Story-013 — Payment Service — Payment Allocation
+
+The demonstration SHALL validate these implementations.
+
+It SHALL NOT reimplement or replace any business behaviour.
+
+---
+
+# Architectural Responsibilities
+
+## FunctionalMvpDemo
+
+The demonstration is responsible for:
+
+- constructing the business scenario;
+- invoking approved Application Services;
+- displaying workflow progress;
+- displaying the final business state; and
+- validating successful workflow execution.
+
+The demonstration SHALL NOT implement business rules.
+
+---
+
+## Domain Objects
+
+The participating Aggregates remain responsible for:
+
+- enforcing Business Invariants;
+- protecting Aggregate ownership;
+- maintaining lifecycle integrity;
+- validating business operations; and
+- preserving Financial Truth.
+
+The demonstration SHALL interact only through approved public APIs.
+
+---
+
+## Application Services
+
+Application Services remain responsible for:
+
+- orchestrating business workflows;
+- coordinating Aggregate collaboration;
+- preserving transaction boundaries (conceptually); and
+- delegating business decisions to participating Aggregates.
+
+The demonstration SHALL NOT duplicate orchestration logic.
 
 ---
 
 # Working Source
 
-Implementation SHALL extend the synchronized Receipt Aggregate.
+Implementation SHALL create the demonstration entry point.
 
 ```text
 /Sprint-003/Story-014/source/
 
-    Receipt.java
-    ReceiptLifecycle.java
-    CorrectionHistory.java
+    FunctionalMvpDemo.java
 ```
 
-The implementation SHALL evolve the existing production code rather than recreate it.
+and the accompanying workflow validation test.
+
+```text
+/Sprint-003/Story-014/tests/
+
+    FunctionalWorkflowTest.java
+```
 
 No additional production classes are authorized unless required to preserve compilation or approved architectural consistency.
 
 ---
 
-# Aggregate Behaviour
+# Demonstration Workflow
 
-Receipt correction SHALL:
+The demonstration SHALL execute the following business scenario.
 
-- validate approved correction requests;
-- preserve immutable acknowledgement information;
-- append a new historical correction;
-- preserve historical ordering;
-- maintain Aggregate lifecycle consistency;
-- preserve Aggregate Business Invariants; and
-- complete successfully without modifying historical business facts.
+```text
+Student Registered
 
-Historical corrections SHALL NEVER be modified or removed.
+        │
+
+        ▼
+
+Academic Year Created
+
+        │
+
+        ▼
+
+Fee Structure Created
+
+        │
+
+        ▼
+
+Fee Obligation Created
+
+        │
+
+        ▼
+
+Approved Discount Applied
+
+        │
+
+        ▼
+
+Payment Recorded
+
+        │
+
+        ▼
+
+Payment Allocated
+
+        │
+
+        ▼
+
+Outstanding Amount Verified
+
+        │
+
+        ▼
+
+Receipt Issued
+
+        │
+
+        ▼
+
+Receipt Corrected
+
+        │
+
+        ▼
+
+Final Business Summary Displayed
+```
+
+Each step SHALL complete successfully before the next step begins.
 
 ---
 
-# Aggregate Interaction
+# Demonstration Sequence
 
-The Receipt Aggregate collaborates with:
+The demonstration SHOULD follow a clear and deterministic execution order.
 
-- Payment Aggregate
+```text
+Create Student
 
-The Receipt Aggregate SHALL reference collaborating Aggregates only through approved identifiers or public Aggregate operations.
+↓
 
-The Receipt Aggregate SHALL NOT modify Payment Aggregate state.
+Create Academic Year
 
----
+↓
 
-# Lifecycle Responsibilities
+Create Fee Structure
 
-Receipt lifecycle transitions SHALL occur only through approved Receipt business operations.
+↓
 
-The implementation SHALL:
+Generate Fee Obligation
 
-- preserve lifecycle integrity;
-- reject invalid lifecycle transitions;
-- preserve historical Receipt information throughout every lifecycle transition; and
-- maintain consistency between Receipt state and Correction History.
+↓
 
-Lifecycle management remains owned by the Receipt Aggregate.
+Apply Approved Discount
 
----
+↓
+
+Record Payment
+
+↓
+
+Allocate Payment
+
+↓
+
+Verify Outstanding Amount
+
+↓
+
+Issue Receipt
+
+↓
+
+Correct Receipt
+
+↓
+
+Display Final Business Summary
+```
+
+The exact implementation remains flexible provided the approved workflow is preserved.
 
 # Validation Responsibilities
 
-The Receipt Aggregate SHALL validate:
+The demonstration SHALL verify that:
 
-- Receipt correction eligibility;
-- lifecycle preconditions;
-- append-only correction behaviour;
-- immutable acknowledgement preservation; and
-- all approved Business Invariants.
+- every Application Service completes successfully;
+- every Aggregate preserves its documented Business Invariants;
+- Outstanding Amount remains mathematically correct;
+- Aggregate lifecycle consistency;
+- Receipt correction preserves immutable audit history; and
+- no invalid lifecycle transitions occur.
 
-CorrectionHistory SHALL validate:
-
-- append-only behaviour;
-- historical ordering; and
-- prevention of historical modification.
+Business validation SHALL remain inside the participating Aggregates.
 
 ---
 
-# Testing Guidance
+# Expected Final Business State
 
-Unit tests SHOULD validate:
+At completion, the demonstration SHALL be able to display information equivalent to:
 
-## Successful scenarios
+```text
+Student
+Academic Year
+Fee Structure
 
-- valid Receipt correction;
-- append-only CorrectionHistory;
-- immutable acknowledgement preservation;
-- valid lifecycle transition;
-- preservation of Aggregate Business Invariants.
+Fee Obligation
+Original Amount
+Outstanding Amount
 
-## Failure scenarios
+Applied Discounts
+Payment Recorded
+Payment Allocations
 
-- invalid correction request;
-- correction after prohibited lifecycle transition;
-- attempted modification of historical corrections;
-- invalid lifecycle transition.
+Receipt Number
+Receipt Lifecycle
+Correction Count
+```
 
-Aggregate behaviour SHALL remain covered by Aggregate-specific unit tests.
+The exact console formatting is implementation-specific.
+
+---
+
+# Workflow Validation Test
+
+`FunctionalWorkflowTest` SHALL execute the same business scenario as the demonstration.
+
+The test SHOULD verify:
+
+- workflow completes successfully;
+- expected Aggregate states exist;
+- Outstanding Amount is correct;
+- Aggregate lifecycle consistency;
+- Receipt lifecycle is correct;
+- Correction History is preserved; and
+- all documented Business Invariants remain satisfied.
+
+The workflow test SHALL validate behaviour rather than console output.
+
+---
+
+# Console Output Guidance
+
+The demonstration SHOULD display workflow progress using simple, readable messages.
+
+Example:
+
+```text
+Starting Functional MVP Demonstration...
+
+✓ Student registered
+
+✓ Academic Year created
+
+✓ Fee Structure created
+
+✓ Fee Obligation generated
+
+✓ Discount applied
+
+✓ Payment recorded
+
+✓ Payment allocated
+
+✓ Outstanding Amount verified
+
+✓ Receipt issued
+
+✓ Receipt corrected
+
+✓ Functional MVP completed successfully
+```
+
+Console formatting is intentionally non-prescriptive.
 
 ---
 
@@ -162,15 +336,16 @@ Aggregate behaviour SHALL remain covered by Aggregate-specific unit tests.
 
 Implementation SHALL NOT:
 
-- overwrite historical Receipt information;
-- remove CorrectionHistory entries;
-- expose mutable internal collections;
-- expose public setters;
-- modify Payment Aggregate state;
-- introduce undocumented Aggregate state;
-- duplicate business responsibilities;
-- introduce infrastructure concerns outside the approved scope; or
-- violate Aggregate ownership boundaries.
+- introduce persistence;
+- introduce repositories;
+- introduce dependency injection;
+- introduce REST APIs;
+- introduce messaging;
+- introduce framework configuration;
+- introduce infrastructure concerns;
+- bypass approved Application Services;
+- bypass Aggregate public APIs; or
+- introduce undocumented business behaviour.
 
 ---
 
@@ -178,18 +353,16 @@ Implementation SHALL NOT:
 
 This Story SHALL NOT implement:
 
-- Payment processing;
-- Payment Allocation;
-- Fee Obligation behaviour;
-- Receipt generation;
-- Approval workflow implementation;
-- persistence;
-- repositories;
-- REST APIs;
-- messaging;
+- database integration;
+- production deployment;
+- web APIs;
 - security;
-- reporting; or
-- user interface behaviour.
+- reporting;
+- user interface implementation;
+- performance optimization; or
+- operational monitoring.
+
+The demonstration exists solely to validate the completed Domain Functional MVP.
 
 ---
 
@@ -197,15 +370,14 @@ This Story SHALL NOT implement:
 
 Implementation SHOULD:
 
-- begin with the synchronized production implementation established by Sprint-003;
-- evolve the existing Receipt Aggregate rather than recreate it;
-- preserve existing implementation structure wherever practical;
-- derive CorrectionHistory behaviour directly from SupportingTypes.md;
-- preserve immutable historical business facts;
-- preserve append-only correction history;
+- keep the demonstration small and easy to understand;
+- execute the business workflow sequentially;
+- avoid unnecessary abstractions;
+- clearly separate orchestration from business logic;
 - preserve Aggregate ownership boundaries;
-- keep implementation changes localized to the approved Write Scope; and
-- avoid introducing unnecessary abstractions.
+- use only approved public APIs;
+- produce deterministic output suitable for demonstrations; and
+- serve as the reference scenario for future regression testing.
 
 ---
 
@@ -213,13 +385,13 @@ Implementation SHOULD:
 
 Before implementation is considered complete, verify:
 
-- Receipt correction behaviour has been implemented;
-- CorrectionHistory conforms to SupportingTypes.md;
-- historical Receipt information remains immutable;
-- CorrectionHistory remains append-only;
-- lifecycle consistency has been preserved;
-- Aggregate ownership remains preserved;
-- Business Invariants remain satisfied;
-- only approved implementation artifacts have been modified;
-- all new unit tests pass; and
+- FunctionalMvpDemo executes successfully.
+- Complete business workflow demonstrated.
+- Workflow validation test passes.
+- Outstanding Amount verified.
+- Receipt correction verified.
+- Aggregate ownership preserved.
+- Business Invariants preserved.
+- Financial Truth preserved.
+- Demonstration remains infrastructure-independent.
 - README.md accurately documents the completed implementation.

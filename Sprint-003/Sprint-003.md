@@ -51,7 +51,6 @@ Sprint-003 aims to:
 - implement Fee Obligation Discount Application;
 - preserve approved Financial Truth and Business Invariants;
 - complete the Fee Collection business workflow;
-- implement Receipt audit compliance with RFC-004;
 - establish the project's first Domain Functional MVP; and
 - continue validating the AI Engineering Framework across multiple independent Story implementations.
 
@@ -79,7 +78,6 @@ Implementation of:
 - Fee Obligation Payment Allocation;
 - Fee Obligation Discount Application;
 - Record Payment Allocation Application Service;
-- Receipt Aggregate RFC-004 compliance;
 - Domain Functional MVP demo.
 
 Including:
@@ -91,7 +89,6 @@ Including:
 - Financial Truth preservation;
 - Business Invariants;
 - Application Service orchestration;
-- Receipt correction audit compliance;
 - Supporting Types where required;
 - unit tests;
 - Story Packages; and
@@ -153,8 +150,7 @@ Desktop, mobile and web user interfaces.
 | Story-011 | Fee Obligation Payment Allocation             | Planned |
 | Story-012 | Fee Obligation Discount Application           | Planned |
 | Story-013 | Payment Service — Payment Allocation          | Planned |
-| Story-014 | Receipt Aggregate — RFC-004 Compliance        | Planned |
-| Story-015 | Functional MVP Demonstration & Reconciliation | Planned |
+| Story-014 | Functional MVP Demonstration & Reconciliation | Planned |
 
 
 ---
@@ -172,8 +168,6 @@ Story-012
 Story-013
     ↓
 Story-014
-    ↓
-Story-015
 
 Each Story assumes successful completion of all preceding Stories unless explicitly documented otherwise.
 
@@ -243,22 +237,8 @@ Sprint-003/
 │           PaymentTest.java
 │           FeeObligationTest.java
 │
-├───Story-014
-│   │   README.md
-|   |   ImplementationGuide.md
-│   │   Story.md
-│   │
-│   ├───source
-│   │       Receipt.java
-│   │       ReceiptLifecycle.java
-│   │       CorrectionHistory.java
-│   │
-│   └───tests
-│           ReceiptTest.java
-│           ReceiptLifecycleTest.java
-│           CorrectionHistoryTest.java
 │
-└───Story-015
+└───Story-014
     │   README.md
     |   ImplementationGuide.md
     │   Story.md
@@ -404,7 +384,6 @@ Sprint-003 is complete when:
 - Payment Allocation has been implemented;
 - Discount Application has been implemented;
 - Payment Allocation Application Service has been implemented;
-- Receipt Aggregate complies with RFC-004;
 - the complete Domain Functional MVP executes successfully;
 - Financial Truth is preserved throughout the workflow;
 - Aggregate ownership remains consistent with the approved Software Architecture;
