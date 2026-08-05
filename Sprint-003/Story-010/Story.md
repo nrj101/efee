@@ -1,10 +1,10 @@
-# Story-010 — Fee Obligation Payment Allocation
+# Story-010 — Fee Obligation Implementation Synchronization
 
 ```yaml
 ---
 story_id: STORY-010
-title: Fee Obligation Payment Allocation
-version: 1.1.0
+title: Fee Obligation Implementation Synchronization
+version: 1.0.0
 status: Approved
 
 owner: Product Owner
@@ -12,7 +12,7 @@ reviewer: CTO
 
 sprint: Sprint-003
 
-template: AI-TPL-002 v1.2.0
+template: AI-TPL-004 v1.0.0
 
 related_documents:
   - ProductSpecification.md
@@ -27,23 +27,27 @@ related_documents:
 
 # Purpose
 
-Extend the approved Fee Obligation Aggregate to support allocation of realised Payments against outstanding Fee Obligations.
+Synchronize the existing Fee Obligation implementation with the latest approved Product Specification, Software Domain Model, Aggregate Technical Specification and Supporting Type contracts.
 
-The enhancement enables Fee Obligations to progressively settle outstanding balances while preserving Financial Truth, Aggregate ownership and approved Business Invariants.
+This Story introduces **no new business capability**.
+
+Its sole purpose is to ensure that the approved production implementation accurately reflects the current engineering specifications before subsequent Aggregate Enhancement Stories extend the Aggregate.
 
 ---
 
 # Business Capability
 
-Fee Obligation Payment Allocation.
+Implementation Synchronization.
 
 ---
 
 # Scope
 
-This Story authorizes enhancement of the existing Fee Obligation Aggregate to support Payment Allocation.
+This Story authorizes synchronization of the existing Fee Obligation implementation with the latest approved engineering specifications.
 
-The enhancement includes only behaviour directly required to apply approved Payment Allocations to an existing Fee Obligation.
+The synchronization includes only implementation changes required to eliminate divergence between the approved implementation and the current specifications.
+
+No new business behaviour shall be introduced.
 
 ---
 
@@ -51,18 +55,26 @@ The enhancement includes only behaviour directly required to apply approved Paym
 
 This Story authorizes implementation of:
 
-- Payment Allocation behaviour within the Fee Obligation Aggregate;
-- business validation required for Payment Allocation;
-- updates to Aggregate financial state resulting from Payment Allocation; and
-- unit tests validating Payment Allocation behaviour.
+- synchronization of the Fee Obligation Aggregate with the latest approved Aggregate Technical Specification;
+- synchronization of Supporting Types already implemented by the Aggregate;
+- removal of obsolete implementation no longer approved by the current specifications;
+- updates required to preserve consistency with the approved Software Domain Model;
+- updates to unit tests required to validate the synchronized implementation; and
+- implementation documentation describing the completed synchronization.
+
+This Story SHALL NOT introduce new business capability.
+
+Subsequent Stories SHALL build upon the synchronized implementation baseline established by this Story.
 
 ---
 
 # Engineering Contract
 
-The Developer SHALL implement only the behaviour required by this Story.
+The Developer SHALL synchronize the implementation with the approved engineering specifications.
 
-Previously approved behaviour SHALL be preserved unless explicitly modified by this Story.
+Previously approved business behaviour SHALL be preserved unless explicitly removed by the current approved specifications.
+
+The Developer SHALL NOT introduce additional business behaviour while performing implementation synchronization.
 
 Only artifacts explicitly authorized by the approved Implementation Contract MAY be modified.
 
@@ -70,9 +82,9 @@ Only artifacts explicitly authorized by the approved Implementation Contract MAY
 
 # Context Scope
 
-The following artifacts provide the complete engineering context required to implement this Story.
+The following artifacts provide the complete engineering context required to perform implementation synchronization.
 
-## Source
+## Existing Production Source
 
 ```text
 source/
@@ -81,7 +93,7 @@ source/
     FeeObligationLifecycle.java
 ```
 
-## Tests
+## Existing Production Tests
 
 ```text
 tests/
@@ -90,16 +102,19 @@ tests/
     FeeObligationLifecycleTest.java
 ```
 
-## Specifications
+## Engineering Specifications
 
 ```text
+SoftwareDomainModel.md
 FeeObligation.md
 SupportingTypes.md
 BusinessRules.md
 SoftwareArchitecture.md
 ```
 
-Artifacts included within the Context Scope MAY be used to understand the Aggregate but SHALL NOT be modified unless explicitly included within the approved Implementation Contract.
+The production implementation SHALL be synchronized to these approved engineering specifications.
+
+No implementation detail outside these documents is authorized.
 
 ---
 
@@ -117,12 +132,20 @@ Artifacts not explicitly listed SHALL NOT be created or modified unless required
 
 ```text
 /Sprint-003/Story-010/source/FeeObligation.java
+
+/Sprint-003/Story-010/source/ObligationLine.java
+
+/Sprint-003/Story-010/source/FeeObligationLifecycle.java
 ```
 
 ### Tests
 
 ```text
 /Sprint-003/Story-010/tests/FeeObligationTest.java
+
+/Sprint-003/Story-010/tests/ObligationLineTest.java
+
+/Sprint-003/Story-010/tests/FeeObligationLifecycleTest.java
 ```
 
 ### Documentation
@@ -131,6 +154,8 @@ Artifacts not explicitly listed SHALL NOT be created or modified unless required
 /Sprint-003/Story-010/README.md
 ```
 
+No additional implementation artifacts are approved.
+
 ---
 
 ## Output Locations
@@ -138,7 +163,11 @@ Artifacts not explicitly listed SHALL NOT be created or modified unless required
 | Artifact | Output Location |
 |----------|-----------------|
 | FeeObligation.java | /Sprint-003/Story-010/source/FeeObligation.java |
+| ObligationLine.java | /Sprint-003/Story-010/source/ObligationLine.java |
+| FeeObligationLifecycle.java | /Sprint-003/Story-010/source/FeeObligationLifecycle.java |
 | FeeObligationTest.java | /Sprint-003/Story-010/tests/FeeObligationTest.java |
+| ObligationLineTest.java | /Sprint-003/Story-010/tests/ObligationLineTest.java |
+| FeeObligationLifecycleTest.java | /Sprint-003/Story-010/tests/FeeObligationLifecycleTest.java |
 | README.md | /Sprint-003/Story-010/README.md |
 
 ---
@@ -149,74 +178,12 @@ Implementation depends upon the approved:
 
 - Product Specification;
 - Software Architecture;
-- Fee Obligation Technical Specification;
+- Fee Obligation Aggregate Technical Specification;
 - SupportingTypes.md; and
 - Business Rules.
 
-Implementation SHALL NOT depend upon implementation details of previous Stories.
+Implementation SHALL synchronize the existing implementation with these approved specifications.
+
+Implementation SHALL NOT depend upon implementation details from previous Story Packages.
 
 ---
-
-# Acceptance Criteria
-
-The Fee Obligation Aggregate SHALL:
-
-- accept valid Payment Allocations;
-- validate allocated amounts before applying them;
-- reduce Outstanding Amount correctly;
-- prevent Outstanding Amount from becoming negative;
-- preserve Aggregate invariants;
-- reject invalid Payment Allocations; and
-- remain internally consistent after every successful allocation.
-
----
-
-# Out of Scope
-
-This Story SHALL NOT implement:
-
-- Discount Application;
-- Financial Status enhancements beyond those directly required for Payment Allocation;
-- Receipt generation;
-- Application Service orchestration;
-- persistence;
-- REST APIs;
-- messaging;
-- infrastructure; or
-- future Sprint-003 Stories.
-
----
-
-# Implementation Notes
-
-Implementation SHOULD:
-
-- begin with the approved production implementation contained within the Context Scope;
-- evolve the existing Aggregate rather than recreate it;
-- preserve existing implementation structure wherever practical;
-- use the complete Aggregate context before introducing implementation changes; and
-- keep implementation changes localized to the smallest practical portion of the Aggregate.
-
----
-
-# Completion Checklist
-
-Before marking the Story complete, verify:
-
-- Payment Allocation behaviour has been implemented;
-- Outstanding Amount is updated correctly;
-- Business Invariants have been preserved;
-- previously approved behaviour remains unchanged;
-- only approved artifacts have been modified;
-- existing tests continue to pass;
-- new tests validate the approved enhancement; and
-- README.md accurately documents the completed implementation.
-
----
-
-# Version History
-
-| Version | Date | Description |
-|----------|------|-------------|
-| 1.0.0 | Initial Story definition. |
-| 1.1.0 | Introduced the standardized Implementation Contract, authorized README.md as a mandatory implementation deliverable, clarified dependency rules, and aligned with AI-TPL-002 v1.2.0. |

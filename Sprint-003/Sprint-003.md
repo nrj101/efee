@@ -4,14 +4,14 @@
 ---
 document_id: SPR-003
 title: Functional MVP Implementation
-version: 1.0.0
+version: 2.0.0
 status: Approved
 
 owner: Product Owner
 reviewer: Chief Architect
 
 created: 2026-07-27
-last_updated: 2026-07-27
+last_updated: 2026-08-04
 ---
 ```
 
@@ -21,21 +21,23 @@ last_updated: 2026-07-27
 
 Deliver the first Functional MVP of the Student Fee Receivables Platform by completing the core fee receivables workflow while preserving the approved Product Specification, Software Architecture, Technical Specifications and validated Engineering Baseline.
 
-Sprint-003 completes the Financial Truth model by enabling Fee Obligations to receive Discounts and Payments while accurately maintaining outstanding balances, financial state transitions and receipt auditability.
+Sprint-003 completes the Financial Truth Model by enabling Fee Obligations to receive Discounts and Payments while accurately maintaining Outstanding Amount, financial state transitions and Receipt auditability.
 
-The sprint intentionally focuses on implementation of the approved Story Packages.
+The Sprint also establishes the Engineering Baseline required for Aggregate Enhancement Stories by synchronizing the existing Fee Obligation implementation with the latest approved Technical Specifications before introducing additional business capability.
 
-Infrastructure concerns including persistence integration, REST APIs, messaging, user interfaces and deployment remain outside the sprint scope.
+The Sprint intentionally focuses on implementation of the approved Story Packages.
+
+Infrastructure concerns including persistence integration, REST APIs, messaging, user interfaces and deployment remain outside the Sprint scope.
 
 ---
 
 # Business Outcome
 
-Sprint-003 establishes the project's first Functional MVP.
+Sprint-003 establishes the project's first Domain Functional MVP.
 
-Upon completion, the platform SHALL be capable of executing the complete core fee receivables workflow entirely through the approved Domain Model and Application Services while preserving financial integrity, Aggregate ownership, lifecycle consistency and approved business invariants.
+Upon completion, the platform SHALL be capable of executing the complete core fee receivables workflow entirely through the approved Domain Model and Application Services while preserving Financial Truth, Aggregate ownership, lifecycle consistency and approved Business Invariants.
 
-The Functional MVP represents the first complete implementation of the platform's primary business capability independent of persistence technologies, external interfaces and infrastructure-specific implementations.
+The Domain Functional MVP represents the first complete implementation of the platform's primary business capability independent of persistence technologies, external interfaces and infrastructure-specific implementations.
 
 ---
 
@@ -43,14 +45,14 @@ The Functional MVP represents the first complete implementation of the platform'
 
 Sprint-003 aims to:
 
-- complete the Financial Truth model;
-- implement Fee Obligation payment allocation;
-- implement Fee Obligation discount application;
-- implement Fee Obligation financial state management;
-- preserve approved financial business invariants;
+- synchronize the existing Fee Obligation implementation with the approved Technical Specification;
+- complete the Financial Truth Model;
+- implement Fee Obligation Payment Allocation;
+- implement Fee Obligation Discount Application;
+- preserve approved Financial Truth and Business Invariants;
 - complete the Fee Collection business workflow;
-- implement Receipt audit compliance;
-- establish the project's first Functional MVP;
+- implement Receipt audit compliance with RFC-004;
+- establish the project's first Domain Functional MVP; and
 - continue validating the AI Engineering Framework across multiple independent Story implementations.
 
 ---
@@ -59,14 +61,13 @@ Sprint-003 aims to:
 
 Sprint-003 shall deliver:
 
-- Functional MVP implementation;
+- synchronized production implementation;
+- complete Domain Functional MVP implementation;
 - complete core fee receivables workflow;
 - approved Story Packages;
-- production implementation;
 - automated unit tests;
-- Functional MVP demonstration;
 - engineering validation;
-- Sprint Retrospective.
+- Sprint-003 Retrospective.
 
 ---
 
@@ -74,26 +75,27 @@ Sprint-003 shall deliver:
 
 Implementation of:
 
-- Fee Obligation Payment Allocation
-- Fee Obligation Discount Application
-- Fee Obligation Financial State
-- Fee Collection Application Service
-- Receipt Audit Compliance
-- Sprint Review & Reconciliation
+- Fee Obligation specification synchronization;
+- Fee Obligation Payment Allocation;
+- Fee Obligation Discount Application;
+- Record Payment Allocation Application Service;
+- Receipt Aggregate RFC-004 compliance;
+- Domain Functional MVP demo.
 
 Including:
 
-- Aggregate behaviour
-- Aggregate lifecycle
-- Financial state transitions
-- Outstanding balance calculation
-- Financial business invariants
-- Application Service orchestration
-- Receipt correction audit compliance
-- Supporting Types where required
-- Unit Tests
-- Story Packages
-- Documentation reconciliation where required
+- Aggregate synchronization where required;
+- Aggregate behaviour;
+- Aggregate lifecycle;
+- Outstanding Amount calculation;
+- Financial Truth preservation;
+- Business Invariants;
+- Application Service orchestration;
+- Receipt correction audit compliance;
+- Supporting Types where required;
+- unit tests;
+- Story Packages; and
+- documentation reconciliation where required.
 
 ---
 
@@ -145,20 +147,41 @@ Desktop, mobile and web user interfaces.
 
 # Stories
 
-| Story | Description | Status |
-|--------|-------------|--------|
-| Story-010 | Fee Obligation Payment Allocation | Planned |
-| Story-011 | Fee Obligation Discount Application | Planned |
-| Story-012 | Fee Obligation Financial State | Planned |
-| Story-013 | Fee Collection Application Service | Planned |
-| Story-014 | Receipt Aggregate — RFC-004 Compliance | Planned |
+| Story     | Description                                   | Status  |
+| --------- | --------------------------------------------- | ------- |
+| Story-010 | Fee Obligation Implementation Synchronization | Planned |
+| Story-011 | Fee Obligation Payment Allocation             | Planned |
+| Story-012 | Fee Obligation Discount Application           | Planned |
+| Story-013 | Payment Service — Payment Allocation          | Planned |
+| Story-014 | Receipt Aggregate — RFC-004 Compliance        | Planned |
 | Story-015 | Functional MVP Demonstration & Reconciliation | Planned |
+
+
+---
+
+# Story Execution Order
+
+Stories SHALL be implemented in the following sequence.
+
+Story-010
+    ↓
+Story-011
+    ↓
+Story-012
+    ↓
+Story-013
+    ↓
+Story-014
+    ↓
+Story-015
+
+Each Story assumes successful completion of all preceding Stories unless explicitly documented otherwise.
 
 ---
 
 # Expected Deliverables
 
-Each Story shall produce an approved Story Package.
+Each Story SHALL produce an approved Story Package.
 
 ```text
 Sprint-003/
@@ -166,78 +189,90 @@ Sprint-003/
 │   Sprint-003-Retrospective.md
 │
 ├───Story-010
-│   │   ImplementationGuide.md
 │   │   README.md
 │   │   Story.md
 │   │
 │   ├───source
 │   │       FeeObligation.java
+│   │       ObligationLine.java
+│   │       FeeObligationLifecycle.java
 │   │
 │   └───tests
 │           FeeObligationTest.java
+│           ObligationLineTest.java
+│           FeeObligationLifecycleTest.java
 │
 ├───Story-011
-│   │   ImplementationGuide.md
 │   │   README.md
 │   │   Story.md
 │   │
 │   ├───source
 │   │       FeeObligation.java
+│   │       PaymentAllocation.java
 │   │
 │   └───tests
 │           FeeObligationTest.java
+│           PaymentAllocationTest.java
 │
 ├───Story-012
-│   │   ImplementationGuide.md
 │   │   README.md
 │   │   Story.md
 │   │
 │   ├───source
 │   │       FeeObligation.java
+│   │       AppliedDiscount.java
 │   │
 │   └───tests
 │           FeeObligationTest.java
+│           AppliedDiscountTest.java
+│
 │
 ├───Story-013
-│   │   ImplementationGuide.md
 │   │   README.md
+|   |   ImplementationGuide.md
 │   │   Story.md
 │   │
 │   ├───source
 │   │       PaymentService.java
+│   │       Payment.java
+│   │       PaymentLifecycle.java
+│   │       FeeObligation.java
 │   │
 │   └───tests
 │           PaymentServiceTest.java
+│           PaymentTest.java
+│           FeeObligationTest.java
 │
 ├───Story-014
-│   │   ImplementationGuide.md
 │   │   README.md
+|   |   ImplementationGuide.md
 │   │   Story.md
 │   │
 │   ├───source
 │   │       Receipt.java
+│   │       ReceiptLifecycle.java
 │   │       CorrectionHistory.java
 │   │
 │   └───tests
 │           ReceiptTest.java
+│           ReceiptLifecycleTest.java
 │           CorrectionHistoryTest.java
 │
 └───Story-015
-    │   ImplementationGuide.md
     │   README.md
+    |   ImplementationGuide.md
     │   Story.md
     │
     ├───source
     │       FunctionalMvpDemo.java
-    |       DemoDataFactory.java
     │
     └───tests
-            FunctionalMvpDemoTest.java
+            FunctionalWorkflowTest.java
 ```
 
 ---
 
-## Production Implementation
+# Production Implementation
 
 ```text
 app/
@@ -248,7 +283,7 @@ app/
 
 The production implementation SHALL remain framework-independent and consistent with the approved Product Specification, Software Architecture, Technical Specifications and validated Engineering Baseline.
 
-Sprint-003 extends the approved engineering baseline by completing the core fee receivables workflow while preserving Aggregate ownership, business invariants and architectural consistency.
+Sprint-003 extends the approved Engineering Baseline by first synchronizing the existing Fee Obligation implementation with the latest approved specifications before implementing new business capabilities.
 
 ---
 
@@ -257,128 +292,173 @@ Sprint-003 extends the approved engineering baseline by completing the core fee 
 All implementations SHALL:
 
 - preserve Aggregate ownership;
-- preserve business invariants;
+- preserve Business Invariants;
 - preserve lifecycle integrity;
 - preserve Financial Truth;
 - preserve mathematical correctness of all financial calculations;
 - expose only approved public behaviour;
 - avoid introducing undocumented functionality;
-- remain independent of persistence technologies;
+- remain independent of persistence technologies; and
 - remain independent of application frameworks.
+
+---
+
+# Aggregate Enhancement Stories
+
+Sprint-003 introduces **Aggregate Enhancement Stories**.
+
+Unlike Aggregate Foundation Stories, Aggregate Enhancement Stories begin with the existing approved production implementation and incrementally extend that implementation while preserving previously approved behaviour.
+
+Aggregate Enhancement Stories SHALL:
+
+- begin with the approved production implementation;
+- preserve all previously approved behaviour unless explicitly modified by the Story;
+- authorize only the implementation artifacts listed in the approved Write Scope;
+- remain within the approved Aggregate contract;
+- update only the implementation artifacts explicitly authorized by the Story Package; and
+- preserve complete compatibility with previously approved Business Rules and Technical Specifications.
+
+Aggregate Enhancement Stories do not require **ImplementationGuide.md**.
+
+Whenever an approved specification changes in a way that requires updating an existing implementation without introducing a new business capability, a dedicated Story SHALL first synchronize the implementation with the latest approved specifications before subsequent enhancement Stories are implemented.
+
+Whenever a Story introduces a new Supporting Type approved by the Software Domain Model or SupportingTypes.md, the Story SHALL explicitly authorize creation of the corresponding production source file and corresponding unit test within its approved Write Scope.
 
 ---
 
 # AI Engineering Validation
 
-Sprint-003 continues validating the AI Engineering Framework by demonstrating that approved engineering specifications consistently produce correct Story Package implementations requiring only normal engineering review and reconciliation.
+Sprint-003 continues validation of the AI Engineering Framework.
 
-In addition to implementation quality, Sprint-003 validates the Framework's ability to consistently realise complete business workflows spanning multiple collaborating Aggregates while preserving architectural boundaries.
+The Sprint validates:
 
-Validation includes observing:
+- Aggregate Enhancement Story workflow;
+- Aggregate Enhancement Story repeatability;
+- Story Package completeness;
+- Engineering Constitution effectiveness;
+- implementation reproducibility;
+- implementation traceability;
+- AI implementation determinism;
+- Supporting Type implementation workflow;
+- Application Service implementation workflow; and
+- Functional MVP implementation workflow.
 
-- specification completeness;
-- hallucination prevention;
-- architecture preservation;
-- Aggregate ownership preservation;
-- business invariant preservation;
-- Financial Truth preservation;
-- implementation consistency;
-- quality of generated tests;
-- orchestration consistency across Application Services;
-- repeatability across independent Story implementations.
+The Sprint also validates that independent AI implementations consistently preserve:
 
-Observations shall be captured as Sprint Retrospective feedback for future framework evolution.
+- Aggregate ownership;
+- Business Invariants;
+- Financial Truth;
+- lifecycle consistency;
+- approved implementation boundaries; and
+- Story Package compliance.
 
 ---
 
-# Acceptance Criteria
+# Engineering Decisions
+
+The following engineering decisions became part of the validated AI Engineering Framework during Sprint-003.
+
+## Aggregate Enhancement Stories
+
+Aggregate Enhancement Stories do not require **ImplementationGuide.md**.
+
+Aggregate Enhancement Stories begin with the existing approved production implementation rather than a previous Story Package implementation.
+
+Aggregate Enhancement Stories extend previously approved behaviour while preserving complete compatibility with the approved Technical Specifications.
+
+The approved production implementation becomes the engineering baseline for every subsequent Aggregate Enhancement Story.
+
+---
+
+## Story Templates
+
+Different categories of Stories MAY use different approved Story templates.
+
+The Story metadata SHALL include the **template** field to preserve engineering traceability and template evolution.
+
+---
+
+## Supporting Types
+
+Whenever the Software Domain Model and a Technical Specification describe the same Supporting Type, the Software Domain Model remains the authoritative semantic definition.
+
+The Technical Specification SHALL refine that definition into an implementation contract while remaining semantically equivalent.
+
+Whenever a Story introduces a new Supporting Type approved by the Software Domain Model or SupportingTypes.md, the Story SHALL explicitly authorize creation of the corresponding production source file and unit test within its approved Write Scope.
+
+---
+
+## Implementation Synchronization
+
+Whenever an approved specification changes in a way that requires updating an existing implementation without introducing new business capability, a dedicated Story SHALL first synchronize the implementation with the latest approved specifications.
+
+Subsequent enhancement Stories SHALL build upon the synchronized implementation baseline.
+
+---
+
+# Sprint Acceptance Criteria
 
 Sprint-003 is complete when:
 
-- every approved Story Package has been generated;
-- production implementation has been reconciled;
-- all generated implementations compile successfully;
+- the existing Fee Obligation implementation has been synchronized with the approved Technical Specification;
+- Payment Allocation has been implemented;
+- Discount Application has been implemented;
+- Payment Allocation Application Service has been implemented;
+- Receipt Aggregate complies with RFC-004;
+- the complete Domain Functional MVP executes successfully;
+- Financial Truth is preserved throughout the workflow;
+- Aggregate ownership remains consistent with the approved Software Architecture;
+- all Business Invariants remain preserved;
+- all Story Packages have been completed;
 - all unit tests pass;
-- Aggregate ownership matches the approved specifications;
-- lifecycle rules are preserved;
-- financial business invariants are enforced;
-- outstanding balances remain mathematically correct after every business event;
-- financial status transitions conform to the approved lifecycle;
-- Receipt corrections comply with RFC-004;
-- Supporting Types conform to SupportingTypes.md;
-- Application Services conform to the approved Software Architecture;
-- no undocumented public behaviour exists;
-- no infrastructure concerns are introduced;
-- the complete core fee receivables workflow executes successfully;
-- generated implementations have been reviewed and reconciled where required.
-
----
-
-# Validation
-
-The sprint shall be validated through:
-
-- successful Gradle build;
-- passing unit tests;
-- specification traceability review;
-- Aggregate ownership review;
-- Technical Specification compliance review;
-- Supporting Type compliance review;
-- Application Service compliance review;
-- Financial Truth review;
-- architecture compliance review;
-- Functional MVP demonstration.
-
----
-
-# Sprint Exit Demonstration
-
-Sprint-003 SHALL conclude with a successful execution of the complete core fee receivables workflow using only the approved Domain Model and Application Services.
-
-The demonstration SHALL include:
-
-- Fee Obligation generation;
-- Discount application;
-- Payment recording;
-- Payment allocation;
-- Outstanding balance reconciliation;
-- Financial status transitions;
-- Receipt generation;
-- Receipt correction audit compliance.
-
-The demonstration SHALL execute without requiring:
-
-- persistence technologies;
-- REST APIs;
-- messaging infrastructure;
-- user interface implementation;
-- external system integrations.
-
-Successful completion of this demonstration establishes the project's first Functional MVP.
+- Sprint Retrospective has been completed; and
+- no undocumented architectural decisions have been introduced.
 
 ---
 
 # Definition of Done
 
-Sprint-003 is considered complete when:
+Sprint-003 is complete when:
 
-- Stories 010–015 are approved;
-- production implementation has been integrated;
-- successful local Gradle build has been completed;
-- all unit tests pass locally;
-- documentation is reconciled;
-- the Functional MVP demonstration executes successfully;
-- GitHub Issues have been created where required;
-- implementation Pull Requests have been prepared;
-- no unresolved architectural inconsistencies remain;
-- Sprint Retrospective has been completed;
-- lessons learned have been captured for AI Framework evolution.
+- All the stories listed above have been completed and approved;
+- all approved implementation artifacts have been produced;
+- production implementation has been synchronized with the latest approved Technical Specifications;
+- Domain Functional MVP executes successfully from the Java console;
+- complete fee receivables workflow has been demonstrated;
+- Story Packages remain fully traceable to the approved specifications;
+- engineering documentation has been reconciled where required;
+- AI Engineering Framework validation objectives have been satisfied; and
+- Sprint-003-Retrospective.md has been completed.
 
 ---
 
 # Success Criteria
 
-Sprint-003 is successful when the approved business and technical specifications consistently produce a complete, internally consistent and demonstrable implementation of the core fee receivables workflow while preserving architecture, Aggregate ownership, business invariants, financial integrity and engineering quality with only normal engineering review.
+Successful completion of Sprint-003 establishes:
+
+- the project's first Domain Functional MVP;
+- a validated Financial Truth implementation;
+- validated Aggregate Enhancement Story workflow;
+- validated Supporting Types implementation workflow;
+- validated Application Service implementation workflow;
+- a synchronized engineering baseline for future implementation Sprints; and
+- readiness to begin persistence and infrastructure implementation in subsequent Sprints.
+
+---
+
+# Dependencies
+
+Sprint-003 depends upon the approved:
+
+- Product Specification;
+- Software Architecture;
+- Aggregate Technical Specifications;
+- SupportingTypes.md;
+- Business Rules;
+- Engineering Constitution; and
+- approved Story definitions.
+
+Implementation SHALL NOT depend upon undocumented implementation behaviour from previous Sprints.
 
 ---
 
@@ -386,4 +466,20 @@ Sprint-003 is successful when the approved business and technical specifications
 
 | Version | Date | Description |
 |----------|------|-------------|
-| 1.0.0 | 2026-07-27 | Initial Sprint-003 definition establishing the Functional MVP implementation plan, Financial Truth completion and end-to-end fee receivables workflow. |
+| 1.0.0 | 2026-07-27 | Initial Sprint definition. |
+| 2.0.0 | 2026-08-04 | Introduced the Fee Obligation Implementation Synchronization Story, adopted the Aggregate Enhancement Story workflow, eliminated the standalone Financial Status Story by incorporating lifecycle behaviour into Aggregate enhancement Stories, renumbered Sprint Stories, formalized Supporting Type implementation rules, documented implementation synchronization principles, expanded AI Engineering validation objectives and aligned the Sprint with the finalized Domain Functional MVP roadmap. |
+
+---
+
+# Approval
+
+**Status:** Approved
+
+## Approved By
+
+- Product Owner
+- CTO
+
+## Approval Date
+
+2026-08-04

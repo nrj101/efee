@@ -2,90 +2,73 @@
 
 ## Purpose
 
-Provide implementation guidance for extending the existing **Receipt Aggregate** to fully implement the approved Audit and Correction model defined by **RFC-004**.
+Provide implementation guidance for extending the synchronized **Receipt Aggregate** to implement the approved Audit and Correction model defined by **RFC-004**.
 
-This guide complements **Story-014** by describing the approved implementation approach while preserving Aggregate ownership, lifecycle integrity, immutable financial history and complete historical auditability.
+This guide complements **Story-014** by describing the approved implementation approach while preserving Aggregate ownership, immutable financial history, lifecycle integrity and complete auditability.
 
 ---
 
 # Implementation Objective
 
-Extend the existing **Receipt Aggregate** introduced in Sprint-002 to fully realize the approved Receipt correction behaviour.
+Extend the synchronized **Receipt Aggregate** implementation established by the Sprint-003 engineering baseline.
 
 The implementation SHALL:
 
+- implement the approved Receipt correction behaviour;
 - preserve immutable Receipt acknowledgement information;
-- record approved Receipt corrections through an append-only Correction History;
-- preserve historical business facts;
-- maintain approved lifecycle transitions;
-- preserve all documented Business Invariants; and
-- remain fully compliant with RFC-004.
+- enhance the approved CorrectionHistory Supporting Type;
+- preserve append-only historical audit records;
+- maintain Aggregate lifecycle consistency; and
+- preserve all approved Business Invariants.
 
-The implementation SHALL NOT introduce additional business capability.
+The implementation SHALL NOT introduce new business capability.
 
 ---
 
-# Architectural Responsibilities
+# Aggregate Responsibilities
 
 ## Receipt Aggregate
 
-The Receipt Aggregate is responsible for:
+The Receipt Aggregate owns:
 
-- preserving Receipt identity;
-- preserving Payment acknowledgement;
-- preserving Receipt Number;
-- preserving acknowledgement timestamp;
-- maintaining Correction History;
-- managing Receipt lifecycle; and
-- preserving complete historical auditability.
+- Receipt identity;
+- Payment acknowledgement;
+- Receipt lifecycle;
+- Correction History; and
+- Receipt Business Invariants.
 
-The Receipt Aggregate SHALL remain the exclusive owner of these responsibilities.
+The Aggregate SHALL preserve immutable historical business facts throughout its lifecycle.
 
 ---
 
-## Correction History
+## CorrectionHistory Supporting Type
 
-Correction History is an internal Supporting Type owned exclusively by the Receipt Aggregate.
+CorrectionHistory is owned exclusively by the Receipt Aggregate.
 
-Its responsibilities include:
+CorrectionHistory is responsible for:
 
-- preserving approved Receipt corrections;
-- maintaining append-only correction history;
-- supporting complete historical reconstruction; and
-- preventing removal or modification of historical correction records.
+- preserving every approved correction;
+- preserving historical ordering;
+- preventing removal of historical corrections; and
+- preserving complete auditability.
 
-Correction History SHALL NOT become independently owned.
-
----
-
-## Payment Aggregate
-
-The Payment Aggregate owns:
-
-- Payment identity;
-- Payment lifecycle;
-- Payment realization; and
-- accepted Payment information.
-
-The Receipt Aggregate SHALL acknowledge an accepted Payment.
-
-The Receipt Aggregate SHALL NOT modify Payment state.
+CorrectionHistory SHALL conform to **SupportingTypes.md**.
 
 ---
 
 # Working Source
 
-Implementation SHALL extend the existing Receipt Aggregate introduced in Sprint-002.
+Implementation SHALL extend the synchronized Receipt Aggregate.
 
 ```text
 /Sprint-003/Story-014/source/
 
     Receipt.java
-
+    ReceiptLifecycle.java
     CorrectionHistory.java
 ```
 
-The implementation extends the approved correction behaviour while preserving the Aggregate contract established by the Receipt Aggregate Technical Specification.
+The implementation SHALL evolve the existing production code rather than recreate it.
 
 No additional production classes are authorized unless required to preserve compilation or approved architectural consistency.
 
@@ -93,106 +76,44 @@ No additional production classes are authorized unless required to preserve comp
 
 # Aggregate Behaviour
 
-The Receipt Aggregate owns all Receipt correction behaviour.
+Receipt correction SHALL:
 
-Typical correction workflow:
+- validate approved correction requests;
+- preserve immutable acknowledgement information;
+- append a new historical correction;
+- preserve historical ordering;
+- maintain Aggregate lifecycle consistency;
+- preserve Aggregate Business Invariants; and
+- complete successfully without modifying historical business facts.
 
-```text
-Receipt.correct(...)
-
-        │
-
-        ▼
-
-Validate correction request
-
-        │
-
-        ▼
-
-Append Correction History
-
-        │
-
-        ▼
-
-Preserve original acknowledgement
-
-        │
-
-        ▼
-
-Transition lifecycle
-
-        │
-
-        ▼
-
-Preserve Business Invariants
-```
-
-All behaviour SHALL remain inside the Receipt Aggregate.
+Historical corrections SHALL NEVER be modified or removed.
 
 ---
 
-# Correction Model
+# Aggregate Interaction
 
-Receipt corrections SHALL follow the append-only model established by RFC-004.
+The Receipt Aggregate collaborates with:
 
-Approved workflow:
+- Payment Aggregate
 
-```text
-Original Receipt
+The Receipt Aggregate SHALL reference collaborating Aggregates only through approved identifiers or public Aggregate operations.
 
-        │
-
-        ▼
-
-Approved Correction
-
-        │
-
-        ▼
-
-Append Correction History
-
-        │
-
-        ▼
-
-Receipt remains historically reconstructable
-```
-
-The original Receipt information SHALL never be modified or removed.
+The Receipt Aggregate SHALL NOT modify Payment Aggregate state.
 
 ---
 
-# Lifecycle Behaviour
+# Lifecycle Responsibilities
 
-Approved lifecycle:
+Receipt lifecycle transitions SHALL occur only through approved Receipt business operations.
 
-```text
-Issued
+The implementation SHALL:
 
-    │
+- preserve lifecycle integrity;
+- reject invalid lifecycle transitions;
+- preserve historical Receipt information throughout every lifecycle transition; and
+- maintain consistency between Receipt state and Correction History.
 
-    ├────────────► Retired
-
-    │
-
-    ▼
-
-Corrected
-```
-
-Implementation SHALL preserve:
-
-- valid lifecycle transitions;
-- irreversible transitions;
-- immutable historical information; and
-- complete auditability.
-
-Retired Receipts SHALL remain immutable.
+Lifecycle management remains owned by the Receipt Aggregate.
 
 ---
 
@@ -200,48 +121,17 @@ Retired Receipts SHALL remain immutable.
 
 The Receipt Aggregate SHALL validate:
 
-- correction request is provided;
-- Receipt lifecycle permits correction;
-- lifecycle transitions remain valid;
-- historical acknowledgement information remains preserved; and
-- all documented Business Invariants.
+- Receipt correction eligibility;
+- lifecycle preconditions;
+- append-only correction behaviour;
+- immutable acknowledgement preservation; and
+- all approved Business Invariants.
 
-Correction History SHALL validate:
+CorrectionHistory SHALL validate:
 
 - append-only behaviour;
-- valid correction records; and
-- preservation of existing history.
-
----
-
-# Business Invariants
-
-Implementation SHALL preserve:
-
-- Receipt Identifier is immutable.
-- Payment Identifier is immutable.
-- Receipt Number is immutable.
-- Acknowledgement Timestamp is immutable.
-- Correction History is append-only.
-- Historical Receipt information is never destroyed.
-- Receipt acknowledges exactly one accepted Payment.
-- Aggregate ownership remains preserved.
-
-These invariants SHALL remain true throughout every approved business operation.
-
----
-
-# Error Handling
-
-The Aggregate SHALL reject:
-
-- missing correction information;
-- invalid lifecycle transitions;
-- attempts to modify immutable business facts;
-- attempts to replace historical correction records; and
-- any operation violating documented Business Invariants.
-
-Business validation failures SHALL originate from the Receipt Aggregate.
+- historical ordering; and
+- prevention of historical modification.
 
 ---
 
@@ -249,28 +139,22 @@ Business validation failures SHALL originate from the Receipt Aggregate.
 
 Unit tests SHOULD validate:
 
-## Successful Behaviour
+## Successful scenarios
 
-- Receipt created successfully.
-- Valid correction accepted.
-- Correction appended.
-- Lifecycle transitions to Corrected.
-- Historical acknowledgement preserved.
-- Multiple corrections remain historically available.
+- valid Receipt correction;
+- append-only CorrectionHistory;
+- immutable acknowledgement preservation;
+- valid lifecycle transition;
+- preservation of Aggregate Business Invariants.
 
----
+## Failure scenarios
 
-## Failure Behaviour
+- invalid correction request;
+- correction after prohibited lifecycle transition;
+- attempted modification of historical corrections;
+- invalid lifecycle transition.
 
-- Missing correction information.
-- Invalid lifecycle transition.
-- Retired Receipt corrected.
-- Historical information modified.
-- Existing correction history replaced.
-
-Tests SHALL validate Aggregate behaviour only.
-
-Infrastructure remains outside scope.
+Aggregate behaviour SHALL remain covered by Aggregate-specific unit tests.
 
 ---
 
@@ -278,18 +162,15 @@ Infrastructure remains outside scope.
 
 Implementation SHALL NOT:
 
-- overwrite Receipt acknowledgement information;
-- modify Receipt Identifier;
-- modify Payment Identifier;
-- modify Receipt Number;
-- remove Correction History;
-- replace historical correction records;
+- overwrite historical Receipt information;
+- remove CorrectionHistory entries;
+- expose mutable internal collections;
 - expose public setters;
 - modify Payment Aggregate state;
 - introduce undocumented Aggregate state;
-- introduce infrastructure concerns;
-- violate Aggregate ownership boundaries; or
-- violate RFC-004.
+- duplicate business responsibilities;
+- introduce infrastructure concerns outside the approved scope; or
+- violate Aggregate ownership boundaries.
 
 ---
 
@@ -310,21 +191,21 @@ This Story SHALL NOT implement:
 - reporting; or
 - user interface behaviour.
 
-Approval remains a cross-cutting business process and SHALL NOT become part of the Receipt Aggregate.
-
 ---
 
 # Implementation Notes
 
 Implementation SHOULD:
 
-- extend the existing Receipt Aggregate rather than redesign it;
-- preserve the existing public API defined by the Aggregate Technical Specification;
-- delegate all correction history management to the CorrectionHistory Supporting Type where appropriate;
-- preserve immutable financial history;
-- follow the append-only correction model defined by RFC-004;
-- preserve Aggregate ownership boundaries; and
-- keep implementation changes localized to the approved Write Scope.
+- begin with the synchronized production implementation established by Sprint-003;
+- evolve the existing Receipt Aggregate rather than recreate it;
+- preserve existing implementation structure wherever practical;
+- derive CorrectionHistory behaviour directly from SupportingTypes.md;
+- preserve immutable historical business facts;
+- preserve append-only correction history;
+- preserve Aggregate ownership boundaries;
+- keep implementation changes localized to the approved Write Scope; and
+- avoid introducing unnecessary abstractions.
 
 ---
 
@@ -332,14 +213,13 @@ Implementation SHOULD:
 
 Before implementation is considered complete, verify:
 
-- Receipt correction behaviour implemented.
-- Correction History remains append-only.
-- Original Receipt information preserved.
-- Historical auditability preserved.
-- Lifecycle integrity preserved.
-- Business Invariants preserved.
-- Aggregate ownership preserved.
-- RFC-004 compliance verified.
-- Implementation conforms to the approved Receipt Aggregate Technical Specification.
-- All new tests pass.
+- Receipt correction behaviour has been implemented;
+- CorrectionHistory conforms to SupportingTypes.md;
+- historical Receipt information remains immutable;
+- CorrectionHistory remains append-only;
+- lifecycle consistency has been preserved;
+- Aggregate ownership remains preserved;
+- Business Invariants remain satisfied;
+- only approved implementation artifacts have been modified;
+- all new unit tests pass; and
 - README.md accurately documents the completed implementation.
