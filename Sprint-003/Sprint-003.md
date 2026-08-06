@@ -4,14 +4,14 @@
 ---
 document_id: SPR-003
 title: Functional MVP Implementation
-version: 2.0.0
+version: 2.1.0
 status: Approved
 
 owner: Product Owner
 reviewer: Chief Architect
 
 created: 2026-07-27
-last_updated: 2026-08-04
+last_updated: 2026-08-06
 ---
 ```
 
@@ -62,6 +62,8 @@ Sprint-003 shall deliver:
 
 - synchronized production implementation;
 - complete Domain Functional MVP implementation;
+- default and Interactive CLI demonstrations;
+- workflow validation tests;
 - complete core fee receivables workflow;
 - approved Story Packages;
 - automated unit tests;
@@ -78,7 +80,11 @@ Implementation of:
 - Fee Obligation Payment Allocation;
 - Fee Obligation Discount Application;
 - Record Payment Allocation Application Service;
-- Domain Functional MVP demo.
+- Domain Functional MVP demonstration;
+- Default CLI demonstration;
+- Interactive CLI demonstration;
+- Demo scenario construction;
+- Workflow orchestration.
 
 Including:
 
@@ -245,6 +251,11 @@ Sprint-003/
     │
     ├───source
     │       FunctionalMvpDemo.java
+    │       DemoResult.java
+    │       DemoScenarioFactory.java
+    │       DemoScenarioType.java
+    │       DemoScenario.java
+    │       FunctionalWorkflowRunner.java
     │
     └───tests
             FunctionalWorkflowTest.java
@@ -376,6 +387,22 @@ Subsequent enhancement Stories SHALL build upon the synchronized implementation 
 
 ---
 
+## Demonstration Architecture
+
+The Domain Functional MVP demonstration SHALL separate:
+
+- scenario construction;
+- workflow orchestration; and
+- presentation.
+
+DemoScenarioFactory SHALL construct demonstration scenarios.
+
+FunctionalWorkflowRunner SHALL execute the approved business workflow.
+
+FunctionalMvpDemo SHALL remain responsible only for user interaction and presentation.
+
+---
+
 # Sprint Acceptance Criteria
 
 Sprint-003 is complete when:
@@ -402,7 +429,7 @@ Sprint-003 is complete when:
 - All the stories listed above have been completed and approved;
 - all approved implementation artifacts have been produced;
 - production implementation has been synchronized with the latest approved Technical Specifications;
-- Domain Functional MVP executes successfully from the Java console;
+- Default and Interactive Domain Functional MVP demonstrations execute successfully from the Java console;
 - complete fee receivables workflow has been demonstrated;
 - Story Packages remain fully traceable to the approved specifications;
 - engineering documentation has been reconciled where required;
@@ -421,7 +448,7 @@ Successful completion of Sprint-003 establishes:
 - validated Supporting Types implementation workflow;
 - validated Application Service implementation workflow;
 - a synchronized engineering baseline for future implementation Sprints; and
-- readiness to begin persistence and infrastructure implementation in subsequent Sprints.
+- readiness for subsequent product implementation Sprints.
 
 ---
 
@@ -447,6 +474,7 @@ Implementation SHALL NOT depend upon undocumented implementation behaviour from 
 |----------|------|-------------|
 | 1.0.0 | 2026-07-27 | Initial Sprint definition. |
 | 2.0.0 | 2026-08-04 | Introduced the Fee Obligation Implementation Synchronization Story, adopted the Aggregate Enhancement Story workflow, eliminated the standalone Financial Status Story by incorporating lifecycle behaviour into Aggregate enhancement Stories, renumbered Sprint Stories, formalized Supporting Type implementation rules, documented implementation synchronization principles, expanded AI Engineering validation objectives and aligned the Sprint with the finalized Domain Functional MVP roadmap. |
+| 2.1.0 | 2026-08-06 | Expanded Story-014 to include Default CLI demonstration, Interactive CLI demonstration, DemoScenarioFactory, FunctionalWorkflowRunner and reusable demonstration scenarios. |
 
 ---
 
