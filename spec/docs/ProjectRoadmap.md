@@ -6,14 +6,14 @@
 ---
 document_id: ROADMAP-001
 title: Project Roadmap
-version: 1.5.0
+version: 2.0.0
 status: Approved
 
 owner: Product Owner
 reviewer: CTO
 
 created: 2026-06-29
-last_updated: 2026-07-23
+last_updated: 2026-08-06
 next_review: At the completion of every Engineering Gate
 
 related_documents:
@@ -83,7 +83,7 @@ Build an affordable, secure and audit-friendly SaaS platform that enables educat
 
 ## Current Milestone
 
-**Sprint-003 — Functional MVP Implementation**
+**Sprint-004 — Infrastructure Foundation (Planning)**
 
 ---
 
@@ -97,10 +97,11 @@ The following engineering artifacts now form the approved implementation baselin
 - Technical Design (initial)
 - Sprint-001 Reference Implementation
 - Sprint-002 Reference Implementation
+- Sprint-003 Reference Implementation
 - Production Application (`app/`)
 - AI Engineering Framework v1.0
 
-Sprint-001 and Sprint-002 have collectively validated:
+Sprint-001 through Sprint-003 have collectively validated:
 
 - Story Package driven implementation;
 - AI-assisted software development workflow;
@@ -108,13 +109,16 @@ Sprint-001 and Sprint-002 have collectively validated:
 - Gradle build validation;
 - automated unit testing;
 - engineering governance through RFCs and ADRs;
-- repeatable implementation across multiple architectural layers.
+- repeatable implementation across multiple architectural layers;
+- Aggregate Enhancement Stories;
+- implementation synchronization workflow; and
+- Domain Functional MVP demonstration.
 
-The current engineering baseline has been validated through successful execution of **154 automated unit tests with zero failures**.
+The approved engineering baseline has been validated through successful execution of **203 automated unit tests with zero failures**.
+
+Sprint-003 establishes the project's first **Domain Functional MVP**, demonstrating execution of the complete fee receivables workflow entirely through the approved Domain Model and Application Services without requiring persistence technologies, REST APIs, messaging infrastructure or user interface implementation.
 
 Future implementation SHALL extend this engineering baseline rather than redefine it.
-
-Sprint-003 will complete the core fee receivables workflow by implementing payment allocation, discount application, outstanding balance reconciliation and receipt audit compliance. Upon completion, the platform will represent the first Functional MVP capable of executing the complete business workflow entirely through the Domain Model and Application Services.
 
 ---
 
@@ -215,8 +219,6 @@ Complete implementation-neutral technical specifications exist for every Aggrega
 
 ✅ Completed
 
----
-
 ## 🟡 Gate 5 — MVP Engineering
 
 ### Objective
@@ -238,7 +240,7 @@ Incrementally implement the approved engineering specification while validating 
 - Every Sprint preserves the approved engineering baseline.
 - Story Packages consistently produce deterministic implementations.
 - Production integration remains reproducible.
-- Automated testing validates all implemented business invariants.
+- Automated testing validates all implemented Business Invariants.
 - AI Engineering Framework consistently produces reviewable implementations.
 
 ### Current Progress
@@ -247,25 +249,25 @@ Incrementally implement the approved engineering specification while validating 
 
 ✅ Sprint-002 Complete
 
-Sprint-002 establishes the first fully integrated and validated reference implementation of the E-Fee platform.
+✅ Sprint-003 Complete
 
-Subsequent Sprint Packages continue under the approved engineering baseline.
+Sprint-003 establishes the project's first **Domain Functional MVP**, completing the end-to-end fee receivables workflow entirely through the approved Domain Model and Application Services.
 
-Upcoming Focus — Sprint-003
+The implementation successfully introduced:
 
-Sprint-003 completes the core fee receivables workflow through:
+- Aggregate Enhancement Story workflow
+- Implementation Synchronization Stories
+- Payment Allocation
+- Discount Application
+- Outstanding Amount reconciliation
+- Payment Service orchestration
+- Functional MVP Demonstration
+- Interactive CLI demonstration
+- DemoScenarioFactory reusable demonstration scenarios
 
-Fee Obligation payment allocation
-Fee Obligation discount application
-Outstanding balance reconciliation
-Financial status determination
-Fee Collection Application Service orchestration
-Receipt audit compliance
-Sprint review and engineering reconciliation
+The completed implementation has been successfully integrated into the production application and validated through Gradle compilation and execution of **203 automated unit tests with zero failures**.
 
-Completion of Sprint-003 establishes the project's first Functional MVP, demonstrating the complete fee receivables workflow independent of infrastructure concerns such as persistence, REST APIs or messaging.
-
-The Functional MVP is achieved when the complete fee receivables workflow can be executed through the Domain Model and Application Services without requiring infrastructure-specific implementations.
+The project now possesses a fully executable business domain independent of persistence, REST APIs, messaging infrastructure or user interface implementation.
 
 ### Status
 
@@ -333,9 +335,11 @@ The platform is operationally and commercially ready for broader rollout.
 | Technical Specification | ✅ |
 | Sprint-001 Reference Implementation | ✅ |
 | Sprint-002 Reference Implementation | ✅ |
+| Sprint-003 Reference Implementation | ✅ |
 | Production Application | ✅ |
 | Gradle Build Validation | ✅ |
 | Automated Unit Testing | ✅ |
+| Domain Functional MVP | ✅ |
 | AI Engineering Framework Validation | ✅ |
 | MVP Engineering | 🟡 |
 | Beta Validation | ⬜ |
@@ -345,20 +349,22 @@ The platform is operationally and commercially ready for broader rollout.
 
 # Current Focus
 
-Sprint-001 and Sprint-002 have established the project's validated engineering baseline through successful reference implementations, production integration and automated validation.
+Sprint-003 completed the implementation of the Domain Functional MVP and established a stable engineering baseline for future development.
 
-The immediate focus is to complete the Functional MVP by implementing the remaining core financial business capabilities while preserving the approved engineering baseline. Sprint-003 concludes the implementation of the fee receivables domain model before the project transitions toward persistence, external interfaces and other infrastructure concerns, while preserving:
+The immediate focus shifts toward infrastructure implementation while preserving the approved engineering baseline.
 
-- the approved Product Specification;
-- the approved Software Architecture;
-- the approved Technical Specification;
-- the approved Technical Design;
-- the validated AI Engineering Framework;
-- the production integration workflow;
-- automated build and testing;
-- architectural consistency across implementation layers.
+Upcoming engineering work will focus on introducing infrastructure capabilities around the already validated Domain Model and Application Services, including:
 
-Future implementation SHALL extend the approved engineering baseline rather than redefine it.
+- persistence integration;
+- repository implementations;
+- transaction management;
+- REST APIs;
+- application configuration;
+- dependency injection;
+- infrastructure testing; and
+- production deployment preparation.
+
+Future implementation SHALL continue extending the approved engineering baseline rather than redefining it.
 
 ---
 
@@ -370,8 +376,8 @@ Gate 5 will be considered successful when:
 - every Sprint preserves the approved engineering specification;
 - Story Packages consistently produce deterministic, reviewable implementations;
 - production integration remains repeatable;
-- automated testing validates all implemented business invariants;
-- the AI Engineering Framework consistently demonstrates repeatable engineering quality across multiple implementation Sprints.
+- automated testing validates all implemented Business Invariants;
+- the AI Engineering Framework consistently demonstrates repeatable engineering quality across multiple implementation Sprints; and
 - integrated reference implementations remain buildable, testable and architecturally consistent.
 
 ---
@@ -388,6 +394,9 @@ Gate 5 will be considered successful when:
 - Production code is integrated from approved Story Packages.
 - Sprint-001 establishes the initial engineering baseline.
 - Sprint-002 establishes the first validated reference implementation baseline.
+- Sprint-003 establishes the first executable Domain Functional MVP.
+- Aggregate Enhancement Stories extend the synchronized production implementation rather than redesigning it.
+- Implementation Synchronization Stories preserve existing production behavior while aligning implementation with evolving approved specifications.
 - Future implementation SHALL extend rather than redefine the approved engineering baseline.
 
 ---
@@ -415,9 +424,9 @@ None.
 | 1.1.0 | 2026-07-03 | Updated to reflect completion of Gate 2, introduction of Software Domain Modelling as a distinct Engineering Gate and revised project roadmap. |
 | 1.2.0 | 2026-07-08 | Updated to reflect completion of Software Architecture and Technical Specification and transition to MVP Engineering. |
 | 1.3.0 | 2026-07-14 | Updated following the freeze of Specification v1.1.0. Sprint-001 established as the reference implementation and AI Engineering Framework validation baseline for continued MVP development. |
-| 1.4.0 | 2026-07-16 | Updated following completion of Sprint-001 reference implementation, production integration, Gradle build validation and establishment of the Golden engineering baseline for continued MVP development. |
+| 1.4.0 | 2026-07-16 | Updated following completion of Sprint-001 reference implementation, production integration, Gradle build validation and establishment of the initial engineering baseline for continued MVP development. |
 | 1.5.0 | 2026-07-23 | Updated following completion of Sprint-002, establishment of the first validated reference implementation, successful production integration, Gradle build validation and execution of 154 automated unit tests with zero failures. |
-
+| 2.0.0 | 2026-08-06 | Updated following completion of Sprint-003, establishment of the first Domain Functional MVP, introduction of Aggregate Enhancement Stories and Implementation Synchronization workflow, successful production integration, interactive Functional MVP demonstration, and execution of 203 automated unit tests with zero failures. |
 
 ---
 
@@ -432,4 +441,4 @@ None.
 
 ## Approval Date
 
-2026-07-16
+2026-08-06
