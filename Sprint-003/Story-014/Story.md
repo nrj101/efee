@@ -1,10 +1,10 @@
-# Story-014 — Receipt Aggregate — Audit & Correction Compliance
+# Story-014 — Functional MVP Demonstration & Reconciliation
 
 ```yaml
 ---
 story_id: STORY-014
-title: Receipt Aggregate — Audit & Correction Compliance
-version: 2.0.0
+title: Functional MVP Demonstration & Reconciliation
+version: 3.0.0
 status: Approved
 
 owner: Product Owner
@@ -12,17 +12,15 @@ reviewer: CTO
 
 sprint: Sprint-003
 
-template: AI-TPL-004 v1.0.0
+template: AI-TPL-003 v2.0.0
 
 related_documents:
   - ProductSpecification.md
   - SoftwareArchitecture.md
   - SoftwareDomainModel.md
-  - Receipt.md
-  - SupportingTypes.md
+  - ApplicationServices.md
   - BusinessRules.md
-  - ReceiptManagement.md
-  - RFC-004-Audit-Correction-Approval-Model.md
+  - Sprint-003.md
 ---
 ```
 
@@ -30,27 +28,41 @@ related_documents:
 
 # Purpose
 
-Extend the synchronized Receipt Aggregate implementation established by the approved engineering baseline to fully implement the Audit and Correction model defined by RFC-004.
+Validate the completed Domain Functional MVP by executing the complete fee receivables workflow using the synchronized production implementation, approved Domain Model and Application Services.
 
-The enhancement completes the approved Receipt correction behaviour while preserving Aggregate ownership, lifecycle integrity, immutable financial history and complete auditability.
+This Story establishes the executable demonstration application for the Domain Functional MVP.
 
-This Story also synchronizes the Receipt Aggregate with the approved Supporting Type contract for **CorrectionHistory**.
+The demonstration shall support:
+
+- deterministic execution for automated validation;
+- interactive execution for stakeholder demonstrations; and
+- reusable demonstration scenarios for future Sprint validations.
+
+This Story introduces **no new business capability**.
+
+Its sole purpose is to validate and demonstrate the completed Sprint-003 implementation.
 
 ---
 
 # Business Capability
 
-Receipt Audit & Correction Compliance.
+Executable Domain Functional MVP Demonstration.
 
 ---
 
 # Scope
 
-This Story authorizes enhancement of the synchronized Receipt Aggregate to support the approved Audit and Correction model.
+This Story authorizes implementation of:
 
-The enhancement includes only behaviour directly required to preserve immutable Receipt history through append-only corrections.
+- executable console demonstration;
+- deterministic demonstration workflow;
+- interactive demonstration workflow;
+- reusable demonstration scenario construction;
+- end-to-end workflow execution;
+- workflow validation tests; and
+- implementation documentation.
 
-This Story assumes completion of the synchronized engineering baseline established for Sprint-003.
+This Story SHALL NOT modify approved business behaviour unless reconciliation identifies a genuine implementation defect.
 
 ---
 
@@ -58,15 +70,14 @@ This Story assumes completion of the synchronized engineering baseline establish
 
 This Story authorizes implementation of:
 
-- Receipt correction behaviour;
-- the CorrectionHistory Supporting Type behavior;
-- append-only correction history;
-- lifecycle updates required by approved Receipt correction behaviour;
-- business validation required for Receipt corrections;
-- unit tests validating Receipt correction behaviour; and
-- implementation documentation describing the completed enhancement.
-
-No additional business capability shall be introduced.
+- demonstration entry point;
+- console interaction;
+- deterministic demonstration mode;
+- interactive demonstration mode;
+- reusable demonstration scenario construction;
+- workflow orchestration;
+- workflow validation test; and
+- implementation documentation.
 
 ---
 
@@ -74,13 +85,20 @@ No additional business capability shall be introduced.
 
 The Developer SHALL implement only the behaviour required by this Story.
 
-The synchronized production implementation SHALL be treated as the engineering baseline.
+The synchronized production implementation established by **Stories 010–013** SHALL be treated as the engineering baseline.
 
-Previously approved behaviour SHALL be preserved unless explicitly modified by this Story.
+The implementation SHALL:
+
+- use only approved Domain Objects;
+- use only approved Application Services;
+- preserve Aggregate ownership;
+- preserve Financial Truth;
+- preserve lifecycle integrity;
+- preserve approved Business Invariants;
+- remain framework-independent; and
+- preserve the approved Domain Model unchanged.
 
 Only artifacts explicitly authorized by the approved Implementation Contract MAY be modified.
-
-Supporting Types implemented or enhanced by this Story SHALL conform to **SupportingTypes.md**.
 
 ---
 
@@ -88,37 +106,28 @@ Supporting Types implemented or enhanced by this Story SHALL conform to **Suppor
 
 The following artifacts provide the complete engineering context required to implement this Story.
 
-## Existing Production Source
+## Existing Production Implementation
 
-```text
-source/
-    Receipt.java
-    ReceiptLifecycle.java
-    CorrectionHistory.java
-```
+The synchronized production implementation completed by Sprint-003.
 
 ## Existing Production Tests
 
-```text
-tests/
-    ReceiptTest.java
-    ReceiptLifecycleTest.java
-    CorrectionHistoryTest.java
-```
+The synchronized production unit tests completed by Sprint-003.
 
 ## Engineering Specifications
 
 ```text
+Sprint-003.md
 SoftwareArchitecture.md
 SoftwareDomainModel.md
-Receipt.md
-SupportingTypes.md
+ApplicationServices.md
 BusinessRules.md
-ReceiptManagement.md
-RFC-004-Audit-Correction-Approval-Model.md
+Aggregate Technical Specifications
 ```
 
-Artifacts included within the Context Scope MAY be used to understand the Aggregate but SHALL NOT be modified unless explicitly included within the approved Implementation Contract.
+The demonstration SHALL use the approved production implementation.
+
+It SHALL NOT reimplement business behaviour.
 
 ---
 
@@ -135,31 +144,24 @@ Artifacts not explicitly listed SHALL NOT be created or modified unless required
 ### Source
 
 ```text
-/Sprint-003/Story-014/source/Receipt.java
-
-/Sprint-003/Story-014/source/ReceiptLifecycle.java
-
-/Sprint-003/Story-014/source/CorrectionHistory.java
+/Sprint-003/Story-014/source/application/demo/*
 ```
+
+The demonstration package SHALL contain the demonstration entry point together with any supporting classes required to implement the approved demonstration behaviour.
+
+A reusable **DemoScenarioFactory** SHALL be introduced for constructing demonstration scenarios.
 
 ### Tests
 
 ```text
-/Sprint-003/Story-014/tests/ReceiptTest.java
-
-/Sprint-003/Story-014/tests/ReceiptLifecycleTest.java
-
-/Sprint-003/Story-014/tests/CorrectionHistoryTest.java
+/Sprint-003/Story-014/tests/FunctionalWorkflowTest.java
 ```
 
 ### Documentation
 
 ```text
-
 /Sprint-003/Story-014/README.md
 ```
-
-No additional implementation artifacts are approved.
 
 ---
 
@@ -167,12 +169,8 @@ No additional implementation artifacts are approved.
 
 | Artifact | Output Location |
 |----------|-----------------|
-| Receipt.java | /Sprint-003/Story-014/source/Receipt.java |
-| ReceiptLifecycle.java | /Sprint-003/Story-014/source/ReceiptLifecycle.java |
-| CorrectionHistory.java | /Sprint-003/Story-014/source/CorrectionHistory.java |
-| ReceiptTest.java | /Sprint-003/Story-014/tests/ReceiptTest.java |
-| ReceiptLifecycleTest.java | /Sprint-003/Story-014/tests/ReceiptLifecycleTest.java |
-| CorrectionHistoryTest.java | /Sprint-003/Story-014/tests/CorrectionHistoryTest.java |
+| Demonstration Sources | /Sprint-003/Story-014/source/application/demo/ |
+| FunctionalWorkflowTest.java | /Sprint-003/Story-014/tests/FunctionalWorkflowTest.java |
 | README.md | /Sprint-003/Story-014/README.md |
 
 ---
@@ -181,33 +179,136 @@ No additional implementation artifacts are approved.
 
 Implementation depends upon the approved:
 
-- Product Specification;
+- Sprint-003;
+- synchronized Aggregate implementations;
+- synchronized Application Services;
 - Software Architecture;
 - Software Domain Model;
-- Receipt Aggregate Technical Specification;
-- SupportingTypes.md;
-- Business Rules;
-- Receipt Management Workflow; and
-- RFC-004 Audit, Correction and Approval Model.
+- Aggregate Technical Specifications; and
+- Business Rules.
 
-Implementation SHALL begin from the synchronized production implementation established for Sprint-003.
+Implementation SHALL use only the approved public APIs of collaborating Aggregates and Application Services.
 
 Implementation SHALL NOT depend upon previous Story Package implementations.
 
+---
+
+# Functional Requirements
+
+The executable demonstration SHALL provide two execution modes.
+
+---
+
+## Default Demonstration
+
+The default demonstration SHALL execute the complete workflow using deterministic demonstration data.
+
+Workflow:
+
+1. Create Student.
+2. Create Academic Year.
+3. Create Fee Structure.
+4. Create Fee Obligation.
+5. Apply an approved Discount.
+6. Record a Payment.
+7. Realise the Payment.
+8. Allocate the Payment.
+9. Verify Outstanding Amount.
+
+Outstanding Amount =
+
+Original Obligation
+
+− Approved Discounts
+
+− Allocated Payments
+
+Example:
+
+Original Fee ₹5000
+
+Discount ₹500
+
+Payment ₹2000
+
+Outstanding ₹2500
+
+10. Issue a Receipt.
+11. Correct the Receipt.
+12. Display the Domain Functional MVP Summary.
+
+The workflow SHALL complete without violating any approved Business Invariants.
+
+---
+
+## Interactive Demonstration
+
+The interactive demonstration SHALL:
+
+- present a simple console menu;
+- prompt the operator for business-facing values only;
+- provide sensible default values when no input is entered;
+- automatically generate all technical identifiers;
+- execute the identical workflow used by the Default Demonstration; and
+- display the resulting Business Summary.
+
+The interactive mode is intended for product demonstrations and manual functional validation.
+
+---
+
+## Demonstration Scenario Construction
+
+A reusable **DemoScenarioFactory** SHALL be introduced.
+
+The factory SHALL:
+
+- construct complete demonstration scenarios;
+- support deterministic scenarios;
+- support interactive scenarios;
+- isolate object construction from workflow execution; and
+- remain independent of business logic.
+
+Business behaviour SHALL remain exclusively within the approved Domain Model and Application Services.
+
+---
+
 # Acceptance Criteria
 
-The Receipt Aggregate SHALL:
+The implementation SHALL demonstrate that:
 
-- accept valid Receipt correction requests;
-- preserve immutable Receipt acknowledgement information;
-- append every approved correction to CorrectionHistory;
-- preserve historical Receipt information following every correction;
-- preserve complete auditability of every approved correction;
-- preserve Aggregate lifecycle consistency following Receipt correction;
-- preserve Aggregate Business Invariants;
-- reject invalid Receipt correction requests;
-- implement CorrectionHistory in accordance with SupportingTypes.md; and
-- remain internally consistent after every successful Receipt correction.
+- the deterministic demonstration executes successfully;
+- the interactive demonstration executes successfully;
+- both execution modes execute the identical business workflow;
+- Aggregate ownership remains preserved;
+- Application Services orchestrate correctly;
+- Outstanding Amount is mathematically correct;
+- Aggregate lifecycle remains internally consistent;
+- historical financial facts remain preserved;
+- Receipt correction preserves immutable audit history;
+- the complete workflow executes entirely in memory;
+- no infrastructure implementation is required;
+- demonstration scenario construction is reusable; and
+- the Domain Model remains unchanged.
+
+---
+
+# Implementation Constraints
+
+Implementation SHALL NOT:
+
+- introduce additional business capability;
+- introduce persistence;
+- introduce repositories;
+- introduce REST APIs;
+- introduce framework configuration;
+- introduce dependency injection;
+- introduce messaging;
+- introduce external integrations;
+- modify approved business rules;
+- bypass approved Aggregate public APIs;
+- duplicate Aggregate business logic;
+- introduce undocumented business behaviour; or
+- place demonstration functionality outside the approved demonstration package.
 
 ---
 
@@ -215,48 +316,34 @@ The Receipt Aggregate SHALL:
 
 This Story SHALL NOT implement:
 
-- Payment processing;
-- Payment Allocation;
-- Fee Obligation behaviour;
-- Receipt generation;
-- Approval workflow implementation;
-- persistence;
-- repositories;
-- REST APIs;
-- messaging;
-- infrastructure;
+- production deployment;
+- database integration;
+- web APIs;
 - security;
-- user interface behaviour; or
-- future Sprint-003 Stories.
-
-Approval remains a cross-cutting business process and SHALL NOT become owned by the Receipt Aggregate.
+- reporting;
+- graphical user interfaces;
+- operational infrastructure; or
+- future Sprint Stories.
 
 ---
 
 # Implementation Notes
 
-Implementation SHOULD:
+The demonstration implementation SHOULD:
 
-- begin with the synchronized production implementation established by the Sprint-003 engineering baseline;
-- evolve the existing Receipt Aggregate rather than recreate it;
-- preserve existing implementation structure wherever practical;
-- enhance CorrectionHistory as the approved Supporting Type owned exclusively by the Receipt Aggregate;
-- derive Supporting Type behaviour directly from SupportingTypes.md;
-- preserve immutable historical Receipt information;
-- maintain append-only correction history;
-- update Aggregate lifecycle only through approved Receipt business operations;
-- use the complete Aggregate context before introducing implementation changes; and
-- keep implementation changes localized to the smallest practical portion of the Aggregate.
+- separate demonstration orchestration from business logic;
+- separate scenario construction from workflow execution;
+- centralize demonstration data construction inside the DemoScenarioFactory;
+- keep console interaction independent of workflow execution;
+- execute the business workflow sequentially;
+- use only approved Application Services;
+- use only approved Aggregate public APIs;
+- produce deterministic demonstration output; and
+- keep implementation changes localized to the approved Write Scope.
 
-Implementation SHALL NOT:
+The demonstration SHALL orchestrate existing behaviour only.
 
-- invent additional Supporting Type responsibilities;
-- invent additional Supporting Type state;
-- invent additional Supporting Type behaviour;
-- overwrite historical Receipt information;
-- modify historical CorrectionHistory entries;
-- expose undocumented Aggregate behaviour; or
-- introduce undocumented lifecycle operations.
+It SHALL NOT duplicate business behaviour already implemented by the Domain Model or Application Services.
 
 ---
 
@@ -265,31 +352,16 @@ Implementation SHALL NOT:
 Before marking the Story complete, verify:
 
 - synchronized production implementation has been preserved;
-- Receipt correction behaviour has been implemented;
-- CorrectionHistory Supporting Type has been enhanced in accordance with SupportingTypes.md;
-- historical Receipt information remains immutable;
-- CorrectionHistory remains append-only;
-- Aggregate lifecycle remains consistent following Receipt correction;
-- complete auditability has been preserved;
-- Business Invariants have been preserved;
-- Supporting Type conforms to SupportingTypes.md;
-- previously approved behaviour remains unchanged;
-- only approved artifacts have been modified;
-- existing tests continue to pass;
-- new tests validate the approved enhancement; and
+- deterministic demonstration executes successfully;
+- interactive demonstration executes successfully;
+- DemoScenarioFactory has been implemented;
+- complete workflow executes successfully;
+- workflow validation test passes;
+- Aggregate ownership remains preserved;
+- Financial Truth remains preserved;
+- Business Invariants remain preserved;
+- only approved artifacts have been modified; and
 - README.md accurately documents the completed implementation.
-
----
-
-# Notes
-
-This Story extends the existing Receipt Aggregate implementation established in earlier Sprints.
-
-Receipt correction history remains owned exclusively by the Receipt Aggregate.
-
-CorrectionHistory preserves immutable historical audit records.
-
-The Receipt Aggregate continues to own acknowledgement while preserving complete historical auditability through append-only correction history.
 
 ---
 
@@ -297,8 +369,9 @@ The Receipt Aggregate continues to own acknowledgement while preserving complete
 
 | Version | Date | Description |
 |----------|------|-------------|
-| 1.0.0 | 2026-07-28 | Initial implementation Story for extending the Receipt Aggregate with RFC-004 compliant audit and correction behaviour. |
-| 2.0.0 | 2026-08-04 | Adopted the Aggregate Enhancement Story framework (AI-TPL-004), aligned with the synchronized engineering baseline established for Sprint-003, incorporated the Software Domain Model and SupportingTypes.md as authoritative engineering context, authorized ReceiptLifecycle within the Write Scope, strengthened CorrectionHistory ownership, clarified immutable append-only audit behaviour, and aligned the Story with the finalized Sprint-003 engineering principles. |
+| 1.0.0 | 2026-07-28 | Initial Story defining the Domain Functional MVP demonstration and reconciliation. |
+| 2.0.0 | 2026-08-04 | Aligned with the finalized Sprint-003 engineering framework, adopted AI-TPL-003 v2.0.0, established the synchronized Sprint-003 implementation as the engineering baseline, incorporated the Software Domain Model into the engineering context, removed standalone Financial Status validation following consolidation into Aggregate behaviour, and aligned the Story with the finalized Domain Functional MVP validation workflow. |
+| 3.0.0 | 2026-08-06 | Expanded the Story into an executable console demonstration application supporting deterministic and interactive execution modes. Introduced reusable demonstration scenario construction through DemoScenarioFactory while preserving the approved Domain Model and Application Services unchanged. |
 
 ---
 
@@ -313,4 +386,4 @@ The Receipt Aggregate continues to own acknowledgement while preserving complete
 
 ## Approval Date
 
-2026-08-04
+2026-08-06
