@@ -1,6 +1,6 @@
 # E-Fee — Next Session
 
-**Last Updated:** 2026-07-23
+**Last Updated:** 2026-08-06
 
 ---
 
@@ -14,13 +14,13 @@ Unlike the formal engineering documentation, this document is intentionally ligh
 
 # Current Position
 
-The engineering foundation is complete.
+Sprint-003 has been successfully completed.
 
-Sprint-001 and Sprint-002 have both been successfully implemented, integrated into the production application and validated through automated testing.
+The project now possesses the first **Domain Functional MVP**, fully integrated into the production application and validated through automated testing.
 
 The engineering baseline is considered stable.
 
-Current effort should focus on expanding MVP functionality rather than revisiting completed engineering work.
+Future work should shift from implementing core domain behaviour to introducing infrastructure capabilities around the already validated Domain Model while preserving the approved engineering baseline.
 
 ---
 
@@ -36,23 +36,34 @@ Current engineering baseline includes:
 - AI Engineering Framework
 - Sprint-001 Reference Implementation
 - Sprint-002 Reference Implementation
+- Sprint-003 Reference Implementation
+- Domain Functional MVP
 - Production Integration
 
 Validation status:
 
 - Gradle build successful
-- 154 / 154 automated tests passing
+- 203 / 203 automated tests passing
+- Functional MVP demonstration operational
 - No known architectural inconsistencies
 
 ---
 
 # Immediate Objective
 
-Begin the next implementation Sprint following the approved Project Roadmap.
+Complete the administrative closure of Sprint-003 and begin planning Sprint-004.
 
-The objective is to continue incremental MVP implementation while maintaining consistency with the established engineering baseline.
+Remaining Sprint-003 activities:
 
-Implementation should continue using the approved AI Engineering Framework and Story Package workflow.
+- Create GitHub Issue for Story-014.
+- Create Story-014 Pull Request.
+- Create Sprint-003 GitHub Milestone.
+- Publish the Sprint-003 / Domain Functional MVP GitHub Release.
+- Push finalized documentation updates.
+
+Following Sprint-003 closure, begin Sprint-004 planning in accordance with the approved Project Roadmap.
+
+The objective of Sprint-004 will be to introduce infrastructure capabilities while preserving the validated Domain Model and Application Services.
 
 ---
 
@@ -60,14 +71,15 @@ Implementation should continue using the approved AI Engineering Framework and S
 
 For the next implementation work:
 
-1. Review the relevant Story Package.
-2. Confirm consistency with the approved Specifications.
-3. Implement only the approved Story scope.
-4. Preserve Aggregate ownership and architectural boundaries.
-5. Integrate into the production application.
-6. Execute automated tests.
-7. Update Sprint documentation if required.
-8. Record any reusable engineering observations in the AI Engineering Framework Improvement Backlog.
+1. Complete Sprint-003 repository administration.
+2. Review the Sprint-004 objectives.
+3. Confirm consistency with the approved Specifications.
+4. Implement only the approved Story scope.
+5. Preserve Aggregate ownership and architectural boundaries.
+6. Integrate into the production application.
+7. Execute automated tests.
+8. Update Sprint documentation where required.
+9. Record engineering observations in the Sprint Retrospective.
 
 ---
 
@@ -82,25 +94,25 @@ Continue emphasizing:
 - Maintainable production code.
 - Comprehensive automated testing.
 - Reusable engineering patterns.
+- Preservation of the synchronized production implementation.
 
-Avoid introducing unnecessary architectural improvements unless justified by new implementation evidence.
+Avoid introducing unnecessary architectural improvements unless explicitly authorized by approved Stories or supported by implementation evidence.
 
 ---
 
 # Documents Likely to Change
 
-Depending on the next Story, the following documents are the most likely to require updates:
+During the next session, the following documents are the most likely to require updates:
 
-- Sprint Planning
-- Story Package
-- Implementation Guide
-- Story README
-- Sprint Retrospective
-- AI Engineering Framework Improvement Backlog
-- Project Roadmap (progress updates)
+- Sprint-004.md
+- Story Packages
+- Story READMEs
+- Sprint-004 Retrospective
+- Project Roadmap
 - Status Report
+- Next Session
 
-Most Specification and Architecture documents are expected to remain unchanged.
+Most Product Specification, Software Architecture and Technical Specification documents are expected to remain stable.
 
 ---
 
@@ -110,9 +122,10 @@ At the beginning of the next session:
 
 - Review this document.
 - Review the latest Status Report.
-- Identify the next Story Package to implement.
-- Confirm current Sprint objective.
-- Load only the documents required for that implementation.
+- Confirm Sprint-003 has been fully closed.
+- Review Sprint-004 objectives.
+- Identify the first approved Story Package.
+- Load only the documents required for that Story.
 - Begin implementation.
 
 ---
@@ -121,18 +134,23 @@ At the beginning of the next session:
 
 The next engineering session should ideally produce one or more of the following:
 
+- Sprint-003 administrative closure
+- Sprint-003 GitHub Release
+- Sprint-004 planning
 - Completed Story implementation
 - Production integration
 - Automated tests
 - Documentation updates
-- Engineering observations (if applicable)
 
 ---
 
 # Success Criteria
 
-A successful session should achieve the following:
+A successful next session should achieve the following:
 
+- Sprint-003 formally closed.
+- GitHub Release published.
+- Sprint-004 initiated.
 - Approved Story implemented.
 - Production application remains buildable.
 - Automated tests continue to pass.
@@ -144,8 +162,8 @@ A successful session should achieve the following:
 
 # Notes
 
-The project has now moved beyond validating the engineering process itself.
+The project has successfully completed its first **Domain Functional MVP**.
 
-Future sessions should primarily focus on delivering MVP business functionality while allowing the AI Engineering Framework to evolve gradually through repeated implementation experience.
+Future implementation will increasingly focus on adding infrastructure around an already validated business domain rather than expanding the core financial model.
 
-Framework improvements should remain evidence-driven and should never interrupt product delivery.
+The validated AI Engineering Framework, synchronized production implementation and Story Package workflow now serve as the engineering baseline for all subsequent implementation Sprints.
